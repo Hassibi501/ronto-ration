@@ -50,6 +50,12 @@ public class TextFormatter {
                     CELL_PADDING_SPACE + "%-" + TWO_COL_TABLE_CELL_WIDTH + "s" + CELL_PADDING_SPACE + "|";
 
 
+    //1-Column Framed Box Layout
+    private static final int SINGLE_COL_BOX_PIPE_COUNT = 2;
+    private static final int SINGLE_COL_BOX_TOTAL_PADDING = CELL_SIDE_PADDING * 2;
+    private static final int SINGLE_COL_BOX_CONTENT_WIDTH = MAX_LINE_WIDTH - SINGLE_COL_BOX_PIPE_COUNT - SINGLE_COL_BOX_TOTAL_PADDING;
+    private static final String SINGLE_COL_BOX_ROW_FORMAT = "|" + CELL_PADDING_SPACE + "%-" + SINGLE_COL_BOX_CONTENT_WIDTH + "s" + CELL_PADDING_SPACE + "|";
+
     // General Lines, Headers, & Wrapping
     public static String formatHorizontalDivider() {
         return formatHorizontalDivider('-');
@@ -217,6 +223,45 @@ public class TextFormatter {
         return rowBuilder.toString();
     }
 
+    //1-Column Box
+    public static String formatBoxedDivider() {
+        return "|" + "-".repeat(MAX_LINE_WIDTH - SINGLE_COL_BOX_PIPE_COUNT) + "|";
+    }
+
+    public static String formatBoxedCenteredLine(String text) {
+        return buildBoxedText(text, true);
+    }
+
+    public static String formatBoxedWrappedText(String text) {
+        return buildBoxedText(text, false);
+    }
+
+    private static String buildBoxedText(String text, boolean shouldCenter) {
+        List<String> boxLines = splitIntoWrappedLines(text, SINGLE_COL_BOX_CONTENT_WIDTH);
+
+        if (boxLines.isEmpty()) {
+            return String.format(SINGLE_COL_BOX_ROW_FORMAT, "");
+        }
+
+        StringBuilder boxBuilder = new StringBuilder();
+
+        for (int lineIndex = 0; lineIndex < boxLines.size(); lineIndex++) {
+            String lineText = boxLines.get(lineIndex);
+
+            if (shouldCenter) {
+                lineText = centerTextWithinWidth(lineText, SINGLE_COL_BOX_CONTENT_WIDTH);
+            }
+
+            String completedBoxLine = String.format(SINGLE_COL_BOX_ROW_FORMAT, lineText);
+            boxBuilder.append(completedBoxLine);
+
+            if (lineIndex < boxLines.size() - 1) {
+                boxBuilder.append("\n");
+            }
+        }
+
+        return boxBuilder.toString();
+    }
 
     // Internal Helpers
     private static String centerTextWithinWidth(String text, int targetWidth) {

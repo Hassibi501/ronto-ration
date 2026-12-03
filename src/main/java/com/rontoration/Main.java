@@ -8,5 +8,4 @@ public class Main {
 
         System.out.print("\nEnd Of Program.");
     }
-
 }
