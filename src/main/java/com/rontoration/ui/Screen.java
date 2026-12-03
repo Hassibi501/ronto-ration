@@ -1,15 +1,14 @@
 package com.rontoration.ui;
 
 public class Screen {
-    public static String buildFullMenu() {
+    public static void startupDisplay() {
         StringBuilder strBuilder = new StringBuilder();
 
-        addLine(strBuilder, buildEntreesSection());
-        addLine(strBuilder, buildPantrySection());
-        addLine(strBuilder, buildDrinksAndSnacksSection());
-        addLine(strBuilder, buildHowToOrderSection());
+        addLine(strBuilder, TextFormatter.header("MOS EISLEY RONTO & RATION"));
+        addLine(strBuilder, TextFormatter.centerLine("\"Forged Under Twin Suns. Flavors of the Galaxy, Cooked Fresh.\""));
+        addLine(strBuilder, TextFormatter.divider('='));
 
-        return strBuilder.toString();
+        System.out.println(strBuilder);
     }
 
     public static void homeScreenMenu() {
@@ -19,6 +18,7 @@ public class Screen {
         addLine(strBuilder, TextFormatter.header("HOME SCREEN", '-'));
         addLine(strBuilder, TextFormatter.wrapWithIndent("1) View Full Menu", indentSpace));
         addLine(strBuilder, TextFormatter.wrapWithIndent("2) New Order Screen", indentSpace));
+        addLine(strBuilder, TextFormatter.wrapWithIndent("3) How To Order Guide", indentSpace));
         addLine(strBuilder, TextFormatter.wrapWithIndent("0) Exit Terminal", indentSpace));
         addLine(strBuilder, TextFormatter.divider());
 
@@ -26,23 +26,33 @@ public class Screen {
     }
 
     public static void fullMenu() {
-        System.out.println(buildFullMenu());
+        StringBuilder strBuilder = new StringBuilder();
+
+        addLine(strBuilder, buildEntreesSection());
+        addLine(strBuilder, buildPantrySection());
+        addLine(strBuilder, buildDrinksAndSnacksSection());
+
+
+        System.out.println(strBuilder);
     }
+
 
     public static void newOrderMenu() {
         System.out.println("WIP");
     }
 
-    public static void startupDisplay() {
+    public static void howToOrderDisplay() {
         StringBuilder strBuilder = new StringBuilder();
 
-        addLine(strBuilder, TextFormatter.header("MOS EISLEY RONTO & RATION"));
-        addLine(strBuilder, TextFormatter.centerLine("\"Forged Under Twin Suns. Flavors of the Galaxy, Cooked Fresh.\""));
+        addLine(strBuilder, TextFormatter.header("HOW TO ORDER"));
+        addLine(strBuilder, TextFormatter.wrapWithIndent("1. Entree Categories: Choose from 1) Street Wraps & Handhelds, 2) Roaster Platters & Grills, or 3) Galactic Bowls & Hearth Stews, pick 1 of 4 base styles, and customize with proteins, rare imports/cheeses, fixings, sauces, and accompaniments.", 2));
+        addLine(strBuilder, TextFormatter.wrapWithIndent("2. Size Slang: Jawa = Small (S), Smuggler or \"Smug\" = Medium (M), and Hutt = Large (L).", 2));
+        addLine(strBuilder, TextFormatter.wrapWithIndent("3. Menu Navigation: From the Home Screen, select 1) View Full Menu anytime to view the menu board again, 2) New Order Screen to start an order, or 0) Exit Terminal to quit.", 2));
         addLine(strBuilder, TextFormatter.divider('='));
 
         System.out.println(strBuilder);
-        fullMenu();
     }
+
 
     private static String buildEntreesSection() {
         StringBuilder strBuilder = new StringBuilder();
@@ -59,9 +69,11 @@ public class Screen {
         addLine(strBuilder, TextFormatter.divider());
 
         addLine(strBuilder, TextFormatter.wrapWithIndent("1. Street Wraps & Handhelds Bases (Choose 1): Batuuan Pita Wrap, Polystarch Portion Flatbread, Crispy Kajaka Shell, Corellian Spiced Bun", 2));
+        addLine(strBuilder, "");
         addLine(strBuilder, TextFormatter.wrapWithIndent("2. Roaster Platters & Grills Bases (Choose 1): Roasted Topato & Chokeroot Mash, Batuuan Herbed Grain, Charred Hearth Flatbread, Seared Hubba Gourd Bed", 2));
+        addLine(strBuilder, "");
         addLine(strBuilder, TextFormatter.wrapWithIndent("3. Galactic Bowls & Hearth Stews Bases (Choose 1): Surabat Spiced Noodle Broth, Felucian Herb Grain Bowl, Dagobah Rootleaf Broth, Naboo Golden Lichen Rice", 2));
-
+        addLine(strBuilder, TextFormatter.divider());
         return strBuilder.toString();
     }
 
@@ -73,7 +85,9 @@ public class Screen {
 
         // 1. Roaster Proteins (7 items) + Extra Protein rule
         addLine(strBuilder, TextFormatter.header("ROASTER PROTEINS (MEATS)"));
-        addLine(strBuilder, TextFormatter.wrapWithIndent("Jawa(S): 2.5 Cr | Smuggler/\"Smug\"(M): 4.5 Cr | Hutt(L): 6.5 Cr | Extra Protein: +1.5 Cr / +2.5 Cr / +3.5 Cr per additional portion", 2));
+        addLine(strBuilder, TextFormatter.centerLine("Jawa(S): 2.5 Cr | Smuggler/\"Smug\"(M): 4.5 Cr | Hutt(L): 6.5 Cr"));
+        addLine(strBuilder, TextFormatter.centerLine("Extra Protein: +1.5 Cr / +2.5 Cr / +3.5 Cr per additional portion"));
+
         addLine(strBuilder, TextFormatter.divider());
         addLine(strBuilder, TextFormatter.twoColumnRow("- Roasted Ronto (Tatooine Local)", "- Braised Bantha (Tatooine Local)"));
         addLine(strBuilder, TextFormatter.twoColumnDivider());
@@ -189,17 +203,6 @@ public class Screen {
         return strBuilder.toString();
     }
 
-    private static String buildHowToOrderSection() {
-        StringBuilder strBuilder = new StringBuilder();
-
-        addLine(strBuilder, TextFormatter.header("HOW TO ORDER"));
-        addLine(strBuilder, TextFormatter.wrapWithIndent("1. Entree Categories: Choose from 1) Street Wraps & Handhelds, 2) Roaster Platters & Grills, or 3) Galactic Bowls & Hearth Stews, pick 1 of 4 base styles, and customize with proteins, rare imports/cheeses, fixings, sauces, and accompaniments.", 2));
-        addLine(strBuilder, TextFormatter.wrapWithIndent("2. Size Slang: Jawa = Small (S), Smuggler or \"Smug\" = Medium (M), and Hutt = Large (L).", 2));
-        addLine(strBuilder, TextFormatter.wrapWithIndent("3. Menu Navigation: From the Home Screen, select 1) View Full Menu anytime to view the menu board again, 2) New Order Screen to start an order, or 0) Exit Terminal to quit.", 2));
-        addLine(strBuilder, TextFormatter.divider('='));
-
-        return strBuilder.toString();
-    }
 
     private static void addLine(StringBuilder strBuilder, String line) {
         strBuilder.append(line).append("\n");
