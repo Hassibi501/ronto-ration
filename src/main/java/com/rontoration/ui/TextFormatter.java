@@ -4,239 +4,328 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class TextFormatter {
-    public static final int MAX_WIDTH = 85;
-    private static final int COL_COUNT = 4;
-    private static final int LARGER_PRICE_COL_WIDTH = 9;
-    private static final int SMALLER_PRICE_COL_WIDTH = 7;
-    private static final int CELL_PADDING = 1;
-    private static final int TOTAL_CELL_PADDING = COL_COUNT * (CELL_PADDING * 2);
-    private static final int TOTAL_PRICE_WIDTH = (SMALLER_PRICE_COL_WIDTH * 2) + LARGER_PRICE_COL_WIDTH;
-    private static final int PIPE_AMOUNT = 5;
-    private static final int LABEL_WIDTH = MAX_WIDTH - TOTAL_PRICE_WIDTH - TOTAL_CELL_PADDING - PIPE_AMOUNT;
-    private static final int TWO_COL_COUNT = 2;
-    private static final int TWO_COL_PIPE_AMOUNT = 3;
-    private static final int TWO_COL_TOTAL_PADDING = TWO_COL_COUNT * (CELL_PADDING * 2);
-    private static final int TWO_COL_WIDTH = (MAX_WIDTH - TWO_COL_PIPE_AMOUNT - TWO_COL_TOTAL_PADDING) / TWO_COL_COUNT;
-    private static final String PAD = " ".repeat(CELL_PADDING);
+    // Shared Layout Rules
+    public static final int MAX_LINE_WIDTH = 85;
+    public static final int COMPACT_MENU_WIDTH = 45;
+    public static final int COMPACT_MENU_LEFT_MARGIN = (MAX_LINE_WIDTH - COMPACT_MENU_WIDTH) / 2;
+    private static final int CELL_SIDE_PADDING = 1;
+    private static final String CELL_PADDING_SPACE = " ".repeat(CELL_SIDE_PADDING);
+    private static final String TABLE_COLUMN_SEPARATOR = CELL_PADDING_SPACE + "|" + CELL_PADDING_SPACE;
 
-    private static final String PRICE_ROW_PATTERN =
+
+    // 4-Column Price Table Layout
+    private static final int PRICE_TABLE_COL_COUNT = 4;
+    private static final int PRICE_TABLE_PIPE_COUNT = 5;
+    private static final int SMALL_PRICE_COL_WIDTH = 7;
+    private static final int MEDIUM_PRICE_COL_WIDTH = 9;
+    private static final int LARGE_PRICE_COL_WIDTH = 7;
+    private static final int PRICE_TABLE_TOTAL_PADDING = PRICE_TABLE_COL_COUNT * (CELL_SIDE_PADDING * 2);
+    private static final int PRICE_TABLE_ALL_PRICES_WIDTH = SMALL_PRICE_COL_WIDTH + MEDIUM_PRICE_COL_WIDTH + LARGE_PRICE_COL_WIDTH;
+    private static final int PRICE_TABLE_LABEL_WIDTH = MAX_LINE_WIDTH - PRICE_TABLE_ALL_PRICES_WIDTH - PRICE_TABLE_TOTAL_PADDING - PRICE_TABLE_PIPE_COUNT;
+    private static final String PRICE_TABLE_ROW_FORMAT = "|" + CELL_PADDING_SPACE
+            + String.join(TABLE_COLUMN_SEPARATOR,
+            "%-" + PRICE_TABLE_LABEL_WIDTH + "s",
+            "%" + SMALL_PRICE_COL_WIDTH + "s",
+            "%" + MEDIUM_PRICE_COL_WIDTH + "s",
+            "%" + LARGE_PRICE_COL_WIDTH + "s")
+            + CELL_PADDING_SPACE + "|";
+
+
+    // 2-Column Table Layout
+    private static final int TWO_COL_TABLE_COL_COUNT = 2;
+    private static final int TWO_COL_TABLE_PIPE_COUNT = 3;
+    private static final int TWO_COL_TABLE_TOTAL_PADDING = TWO_COL_TABLE_COL_COUNT * (CELL_SIDE_PADDING * 2);
+    private static final int TWO_COL_TABLE_CELL_WIDTH = (MAX_LINE_WIDTH - TWO_COL_TABLE_PIPE_COUNT - TWO_COL_TABLE_TOTAL_PADDING) / TWO_COL_TABLE_COL_COUNT;
+    private static final String TWO_COL_TABLE_ROW_FORMAT =
             "|" +
-                    PAD + "%-" + LABEL_WIDTH + "s" + PAD + "|" +
-                    PAD + "%" + SMALLER_PRICE_COL_WIDTH + "s" + PAD + "|" +
-                    PAD + "%" + LARGER_PRICE_COL_WIDTH + "s" + PAD + "|" +
-                    PAD + "%" + SMALLER_PRICE_COL_WIDTH + "s" + PAD + "|";
-
-    private static final String TWO_COL_ROW_PATTERN =
-            "|" +
-                    PAD + "%-" + TWO_COL_WIDTH + "s" + PAD + "|" +
-                    PAD + "%-" + TWO_COL_WIDTH + "s" + PAD + "|";
+                    CELL_PADDING_SPACE + "%-" + TWO_COL_TABLE_CELL_WIDTH + "s" + CELL_PADDING_SPACE + "|" +
+                    CELL_PADDING_SPACE + "%-" + TWO_COL_TABLE_CELL_WIDTH + "s" + CELL_PADDING_SPACE + "|";
 
 
-    public static String divider() {
-        return "-".repeat(MAX_WIDTH);
+    //1-Column Framed Box Layout
+    private static final int SINGLE_COL_BOX_PIPE_COUNT = 2;
+    private static final int SINGLE_COL_BOX_TOTAL_PADDING = CELL_SIDE_PADDING * 2;
+    private static final int SINGLE_COL_BOX_CONTENT_WIDTH = MAX_LINE_WIDTH - SINGLE_COL_BOX_PIPE_COUNT - SINGLE_COL_BOX_TOTAL_PADDING;
+    private static final String SINGLE_COL_BOX_ROW_FORMAT = "|" + CELL_PADDING_SPACE + "%-" + SINGLE_COL_BOX_CONTENT_WIDTH + "s" + CELL_PADDING_SPACE + "|";
+
+    // General Lines, Headers, & Wrapping
+    public static String formatHorizontalDivider() {
+        return formatHorizontalDivider('-');
     }
 
-    public static String divider(char symbol) {
-        return String.valueOf(symbol).repeat(MAX_WIDTH);
+    public static String formatHorizontalDivider(char symbol) {
+        return formatHorizontalDivider(symbol, MAX_LINE_WIDTH);
     }
 
-
-    public static String tableDivider() {
-        String labelCellDashes = "-".repeat(LABEL_WIDTH + (CELL_PADDING * 2));
-        String smallLargerPriceCellDashes = "-".repeat(SMALLER_PRICE_COL_WIDTH + (CELL_PADDING * 2));
-        String mediumPriceCellDashes = "-".repeat(LARGER_PRICE_COL_WIDTH + (CELL_PADDING * 2));
-
-        return "|" + labelCellDashes + "+" + smallLargerPriceCellDashes + "+" + mediumPriceCellDashes + "+" + smallLargerPriceCellDashes + "|";
+    public static String formatHorizontalDivider(char symbol, int targetWidth) {
+        return String.valueOf(symbol).repeat(targetWidth);
     }
 
-    public static String twoColumnDivider() {
-        String dashes = "-".repeat(TWO_COL_WIDTH + (CELL_PADDING * 2));
-
-        return "|" + dashes + "+" + dashes + "|";
+    public static String formatBannerHeader(String title) {
+        return formatBannerHeader(title, '=');
     }
 
+    public static String formatBannerHeader(String title, char symbol) {
+        return formatBannerHeader(title, symbol, MAX_LINE_WIDTH);
+    }
 
-    public static String header(String title) {
+    public static String formatBannerHeader(String title, char symbol, int targetWidth) {
         // + 4 is to include space for "= " and " ="
-        if (title.length() + 4 > MAX_WIDTH) {
-            return wrapWithIndent(title, 0);
+        if (title.length() + 4 > targetWidth) {
+            return String.join("\n", splitIntoWrappedLines(title, targetWidth));
         }
 
         // + 2 is for reserving an empty space before and after the title
-        int totalPadding = MAX_WIDTH - (title.length() + 2);
+        int totalPadding = targetWidth - (title.length() + 2);
         int leftPadding = totalPadding / 2;
         int rightPadding = totalPadding - leftPadding;
-
-
-        return "=".repeat(leftPadding) + " " + title + " " + "=".repeat(rightPadding);
-    }
-
-    public static String header(String title, char symbol) {
-        if (title.length() + 4 > MAX_WIDTH) {
-            return wrapWithIndent(title, 0);
-        }
-
-        int totalPadding = MAX_WIDTH - (title.length() + 2);
-        int leftPadding = totalPadding / 2;
-        int rightPadding = totalPadding - leftPadding;
-
 
         return String.valueOf(symbol).repeat(leftPadding) + " " + title + " " + String.valueOf(symbol).repeat(rightPadding);
     }
 
-    public static List<String> customWrapText(String text, int maxCharsPerLine) {
-        List<String> result = new ArrayList<>();
-        String originalText = text.trim();
+    public static String formatCenteredLine(String text) {
+        if (text.length() >= MAX_LINE_WIDTH) {
+            return formatIndentedParagraph(text, 0);
+        }
 
-        while (originalText.length() > maxCharsPerLine) {
+        return centerTextWithinWidth(text, MAX_LINE_WIDTH);
+    }
 
-            int cutIndex = originalText.lastIndexOf(" ", maxCharsPerLine);
+    public static String formatIndentedParagraph(String text, int indentSpaces) {
+        int maxCharsPerLine = MAX_LINE_WIDTH - indentSpaces;
+
+        List<String> wrappedLines = splitIntoWrappedLines(text, maxCharsPerLine);
+
+        StringBuilder paragraphBuilder = new StringBuilder();
+        String indentPrefix = " ".repeat(indentSpaces);
+
+        for (int lineIndex = 0; lineIndex < wrappedLines.size(); lineIndex++) {
+            paragraphBuilder.append(indentPrefix).append(wrappedLines.get(lineIndex));
+
+            if (lineIndex < wrappedLines.size() - 1) {
+                paragraphBuilder.append("\n");
+            }
+        }
+
+        return paragraphBuilder.toString();
+    }
+
+    public static List<String> splitIntoWrappedLines(String text, int maxCharsPerLine) {
+        List<String> wrappedLines = new ArrayList<>();
+        String reducedRemainingTextToWrap = text.trim();
+
+        int hangingIndentWidth = findHangingIndentWidth(reducedRemainingTextToWrap);
+
+        if (hangingIndentWidth >= maxCharsPerLine) {
+            hangingIndentWidth = 0;
+        }
+
+        String hangingIndent = " ".repeat(hangingIndentWidth);
+
+        while (!reducedRemainingTextToWrap.isEmpty()) {
+            boolean isContinuationLine = !wrappedLines.isEmpty();
+
+            String linePrefix;
+            if (isContinuationLine) {
+                linePrefix = hangingIndent;
+            } else {
+                linePrefix = "";
+            }
+
+            int availableWidth;
+            if (isContinuationLine) {
+                availableWidth = maxCharsPerLine - hangingIndentWidth;
+            } else {
+                availableWidth = maxCharsPerLine;
+            }
+
+            if (reducedRemainingTextToWrap.length() <= availableWidth) {
+                wrappedLines.add(linePrefix + reducedRemainingTextToWrap);
+                break;
+            }
+
+            int cutIndex = reducedRemainingTextToWrap.lastIndexOf(" ", availableWidth);
+
 
             if (cutIndex <= 0) {
-                cutIndex = maxCharsPerLine;
+                cutIndex = availableWidth;
             }
 
-            String singleSplitTextLinePart = originalText.substring(0, cutIndex).trim();
-            result.add(singleSplitTextLinePart);
-            originalText = originalText.substring(cutIndex).trim();
+            String currentLine = reducedRemainingTextToWrap.substring(0, cutIndex).trim();
+
+            wrappedLines.add(linePrefix + currentLine);
+
+            reducedRemainingTextToWrap = reducedRemainingTextToWrap.substring(cutIndex).trim();
         }
 
-        if (!originalText.isEmpty()) {
-            result.add(originalText);
-        }
-
-        return result;
+        return wrappedLines;
     }
 
-    public static String wrapWithIndent(String text, int indentSpaces) {
-        int maxCharsPerLine = MAX_WIDTH - indentSpaces;
-
-        List<String> splitLineText = customWrapText(text, maxCharsPerLine);
-
-        StringBuilder result = new StringBuilder();
-        String indent = " ".repeat(indentSpaces);
-
-        for (int i = 0; i < splitLineText.size(); i++) {
-            result.append(indent).append(splitLineText.get(i));
-
-            if (i < splitLineText.size() - 1) {
-                result.append("\n");
-            }
-        }
-        return result.toString();
+    // 4-Column Price Table
+    public static String formatPriceTableHeader(String labelTitle, String smallHeader, String mediumHeader, String largeHeader) {
+        return buildPriceTableRow(labelTitle, smallHeader, mediumHeader, largeHeader, true);
     }
 
-    private static String formatWrappedRow(String col0, String col1, String col2, String col3, boolean centerLabel) {
-        List<String> wrappedCol0 = customWrapText(col0, LABEL_WIDTH);
-        List<String> wrappedCol1 = customWrapText(col1, SMALLER_PRICE_COL_WIDTH);
-        List<String> wrappedCol2 = customWrapText(col2, LARGER_PRICE_COL_WIDTH);
-        List<String> wrappedCol3 = customWrapText(col3, SMALLER_PRICE_COL_WIDTH);
+    public static String formatPriceTableDivider() {
+        String labelCellDashes = "-".repeat(PRICE_TABLE_LABEL_WIDTH + (CELL_SIDE_PADDING * 2));
 
-        int semiBiggest1 = Math.max(wrappedCol0.size(), wrappedCol1.size());
-        int semiBiggest2 = Math.max(wrappedCol2.size(), wrappedCol3.size());
-        int biggestCol = Math.max(semiBiggest1, semiBiggest2);
+        String smallPriceDashes = "-".repeat(SMALL_PRICE_COL_WIDTH + (CELL_SIDE_PADDING * 2));
+        String mediumPriceDashes = "-".repeat(MEDIUM_PRICE_COL_WIDTH + (CELL_SIDE_PADDING * 2));
+        String largePriceDashes = "-".repeat(LARGE_PRICE_COL_WIDTH + (CELL_SIDE_PADDING * 2));
 
-        StringBuilder joinedSplitTextParts = new StringBuilder();
-        String splitTextFromCol0, splitTextFromCol1, splitTextFromCol2, splitTextFromCol3;
-        String combinedFormattedTextRow;
-
-        for (int i = 0; i < biggestCol; i++) {
-            splitTextFromCol0 = addMultiLineLabelsOrEmptyLine(wrappedCol0, i);
-            splitTextFromCol1 = addMultiLineLabelsOrEmptyLine(wrappedCol1, i);
-            splitTextFromCol2 = addMultiLineLabelsOrEmptyLine(wrappedCol2, i);
-            splitTextFromCol3 = addMultiLineLabelsOrEmptyLine(wrappedCol3, i);
-
-            if (centerLabel) {
-                splitTextFromCol0 = centerTextHelper(splitTextFromCol0, LABEL_WIDTH);
-            }
-
-            splitTextFromCol1 = centerTextHelper(splitTextFromCol1, SMALLER_PRICE_COL_WIDTH);
-            splitTextFromCol2 = centerTextHelper(splitTextFromCol2, LARGER_PRICE_COL_WIDTH);
-            splitTextFromCol3 = centerTextHelper(splitTextFromCol3, SMALLER_PRICE_COL_WIDTH);
-
-            combinedFormattedTextRow = String.format(PRICE_ROW_PATTERN, splitTextFromCol0, splitTextFromCol1, splitTextFromCol2, splitTextFromCol3);
-
-            joinedSplitTextParts.append(combinedFormattedTextRow);
-
-            if (i < biggestCol - 1) {
-                joinedSplitTextParts.append("\n");
-            }
-        }
-
-        return joinedSplitTextParts.toString();
+        return "|" + labelCellDashes + "+" + smallPriceDashes + "+" + mediumPriceDashes + "+" + largePriceDashes + "|";
     }
 
-    public static String twoColumnRow(String leftItem, String rightItem) {
-        List<String> leftCol = customWrapText(leftItem, TWO_COL_WIDTH);
-        List<String> rightCol = customWrapText(rightItem, TWO_COL_WIDTH);
+    public static String formatPriceTableRow(String label, double smallPrice, double mediumPrice, double largePrice) {
+        String formattedSmallPrice = String.format("%.1f Cr", smallPrice);
+        String formattedMediumPrice = String.format("%.1f Cr", mediumPrice);
+        String formattedLargePrice = String.format("%.1f Cr", largePrice);
 
-        int biggestCol = Math.max(leftCol.size(), rightCol.size());
+        return buildPriceTableRow(label, formattedSmallPrice, formattedMediumPrice, formattedLargePrice, false);
+    }
 
-        StringBuilder joinedSplitTextParts = new StringBuilder();
+    private static String buildPriceTableRow(String textInLabelCol, String textInSmallCol, String textInMediumCol, String textInLargeCol, boolean shouldCenterLabel) {
+        List<String> labelColLines = splitIntoWrappedLines(textInLabelCol, PRICE_TABLE_LABEL_WIDTH);
+        List<String> smallColLines = splitIntoWrappedLines(textInSmallCol, SMALL_PRICE_COL_WIDTH);
+        List<String> mediumColLines = splitIntoWrappedLines(textInMediumCol, MEDIUM_PRICE_COL_WIDTH);
+        List<String> largeColLines = splitIntoWrappedLines(textInLargeCol, LARGE_PRICE_COL_WIDTH);
 
-        String splitTextFromLeftCol;
-        String splitTextFromRightCol;
+        int maxLinesInFirstTwoCols = Math.max(labelColLines.size(), smallColLines.size());
+        int maxLinesInLastTwoCols = Math.max(mediumColLines.size(), largeColLines.size());
+        int tallestColumnLineCount = Math.max(maxLinesInFirstTwoCols, maxLinesInLastTwoCols);
 
-        String combinedFormattedTextRow;
-        for (int i = 0; i < biggestCol; i++) {
-            splitTextFromLeftCol = addMultiLineLabelsOrEmptyLine(leftCol, i);
-            splitTextFromRightCol = addMultiLineLabelsOrEmptyLine(rightCol, i);
+        StringBuilder rowBuilder = new StringBuilder();
+        for (int lineIndex = 0; lineIndex < tallestColumnLineCount; lineIndex++) {
+            String labelCellText = getLineAtIndexOrEmpty(labelColLines, lineIndex);
+            String smallCellText = getLineAtIndexOrEmpty(smallColLines, lineIndex);
+            String mediumCellText = getLineAtIndexOrEmpty(mediumColLines, lineIndex);
+            String largeCellText = getLineAtIndexOrEmpty(largeColLines, lineIndex);
 
-            combinedFormattedTextRow = String.format(TWO_COL_ROW_PATTERN, splitTextFromLeftCol, splitTextFromRightCol);
+            if (shouldCenterLabel) {
+                labelCellText = centerTextWithinWidth(labelCellText, PRICE_TABLE_LABEL_WIDTH);
+            }
 
-            joinedSplitTextParts.append(combinedFormattedTextRow);
+            smallCellText = centerTextWithinWidth(smallCellText, SMALL_PRICE_COL_WIDTH);
+            mediumCellText = centerTextWithinWidth(mediumCellText, MEDIUM_PRICE_COL_WIDTH);
+            largeCellText = centerTextWithinWidth(largeCellText, LARGE_PRICE_COL_WIDTH);
 
-            if (i < biggestCol - 1) {
-                joinedSplitTextParts.append("\n");
+            String completedTableLine = String.format(PRICE_TABLE_ROW_FORMAT, labelCellText, smallCellText, mediumCellText, largeCellText);
+
+            rowBuilder.append(completedTableLine);
+
+            if (lineIndex < tallestColumnLineCount - 1) {
+                rowBuilder.append("\n");
             }
         }
 
-        return joinedSplitTextParts.toString();
+        return rowBuilder.toString();
     }
 
+    // 2-Column Table
+    public static String formatTwoColumnDivider() {
+        String cellDashes = "-".repeat(TWO_COL_TABLE_CELL_WIDTH + (CELL_SIDE_PADDING * 2));
 
-    private static String addMultiLineLabelsOrEmptyLine(List<String> list, int index) {
-        String text = "";
-        for (int i = index; i < list.size(); i++) {
-            if (index < list.size()) {
-                return list.get(index);
+        return "|" + cellDashes + "+" + cellDashes + "|";
+    }
+
+    public static String formatTwoColumnRow(String leftItem, String rightItem) {
+        List<String> leftColLines = splitIntoWrappedLines(leftItem, TWO_COL_TABLE_CELL_WIDTH);
+        List<String> rightColLines = splitIntoWrappedLines(rightItem, TWO_COL_TABLE_CELL_WIDTH);
+
+        int tallestColumnLineCount = Math.max(leftColLines.size(), rightColLines.size());
+
+        StringBuilder rowBuilder = new StringBuilder();
+        for (int lineIndex = 0; lineIndex < tallestColumnLineCount; lineIndex++) {
+            String leftCellText = getLineAtIndexOrEmpty(leftColLines, lineIndex);
+            String rightCellText = getLineAtIndexOrEmpty(rightColLines, lineIndex);
+
+            String completedTableLine = String.format(TWO_COL_TABLE_ROW_FORMAT, leftCellText, rightCellText);
+
+            rowBuilder.append(completedTableLine);
+
+            if (lineIndex < tallestColumnLineCount - 1) {
+                rowBuilder.append("\n");
             }
         }
 
-        return text;
+        return rowBuilder.toString();
     }
 
-    private static String centerTextHelper(String text, int colWidth) {
-        if (text.length() >= colWidth) {
+    //1-Column Box
+    public static String formatBoxedDivider() {
+        return "|" + "-".repeat(MAX_LINE_WIDTH - SINGLE_COL_BOX_PIPE_COUNT) + "|";
+    }
+
+    public static String formatBoxedCenteredLine(String text) {
+        return buildBoxedText(text, true);
+    }
+
+    public static String formatBoxedWrappedText(String text) {
+        return buildBoxedText(text, false);
+    }
+
+    private static String buildBoxedText(String text, boolean shouldCenter) {
+        List<String> boxLines = splitIntoWrappedLines(text, SINGLE_COL_BOX_CONTENT_WIDTH);
+
+        if (boxLines.isEmpty()) {
+            return String.format(SINGLE_COL_BOX_ROW_FORMAT, "");
+        }
+
+        StringBuilder boxBuilder = new StringBuilder();
+
+        for (int lineIndex = 0; lineIndex < boxLines.size(); lineIndex++) {
+            String lineText = boxLines.get(lineIndex);
+
+            if (shouldCenter) {
+                lineText = centerTextWithinWidth(lineText, SINGLE_COL_BOX_CONTENT_WIDTH);
+            }
+
+            String completedBoxLine = String.format(SINGLE_COL_BOX_ROW_FORMAT, lineText);
+            boxBuilder.append(completedBoxLine);
+
+            if (lineIndex < boxLines.size() - 1) {
+                boxBuilder.append("\n");
+            }
+        }
+
+        return boxBuilder.toString();
+    }
+
+    // Internal Helpers
+    private static String centerTextWithinWidth(String text, int targetWidth) {
+        if (text.length() >= targetWidth) {
             return text;
         }
 
-        int totalSpaces = colWidth - text.length();
+        int totalSpaces = targetWidth - text.length();
         int leftSpaces = totalSpaces / 2;
         int rightSpaces = totalSpaces - leftSpaces;
 
         return " ".repeat(leftSpaces) + text + " ".repeat(rightSpaces);
     }
 
-    public static String centerLine(String text) {
-        if (text.length() >= MAX_WIDTH) {
-            return wrapWithIndent(text, 0);
+    private static int findHangingIndentWidth(String trimmedText) {
+        // Bullet prefix ("- ") is always 2 characters
+        if (trimmedText.startsWith("- ")) {
+            return 2;
         }
 
-        return centerTextHelper(text, MAX_WIDTH);
+        // Numbered prefix (e.g., "1. ", "12. "): require at least one digit before ". "
+        int dotSpaceIndex = trimmedText.indexOf(". ");
+        if (dotSpaceIndex > 0 && trimmedText.substring(0, dotSpaceIndex).matches("\\d+")) {
+            return dotSpaceIndex + 2; // digits before dot + 2 chars for ". "
+        }
+
+        // Plain text or non-list input needs no hanging indent
+        return 0;
     }
 
+    private static String getLineAtIndexOrEmpty(List<String> lines, int lineIndex) {
+        if (lineIndex < lines.size()) {
+            return lines.get(lineIndex);
+        }
 
-    public static String priceHeader(String labelTitle, String col1, String col2, String col3) {
-        return formatWrappedRow(labelTitle, col1, col2, col3, true);
-    }
-
-    public static String priceRow(String label, double small, double medium, double large) {
-        String strSmall = String.format("%.1f Cr", small);
-        String strMedium = String.format("%.1f Cr", medium);
-        String strLarge = String.format("%.1f Cr", large);
-
-        return formatWrappedRow(label, strSmall, strMedium, strLarge, false);
+        return "";
     }
 
 }
