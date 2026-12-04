@@ -49,9 +49,9 @@ timestamped plain-text receipts to disk.
 
 ### Home Screen & Live Ticket
 
-|                             Home Menu                              |                             Live Order Ticket                             |
-|:------------------------------------------------------------------:|:-------------------------------------------------------------------------:|
-| <img src="./images/Home-Screen.png" alt="Home Menu" width="420" /> | <img src="./images/liveTicket.png" alt="Live Order Ticket" width="420" /> |
+|                              Home Menu                               |                             Live Order Ticket                             |
+|:--------------------------------------------------------------------:|:-------------------------------------------------------------------------:|
+| <img src="./images/homeScreenpng.png" alt="Home Menu" width="420" /> | <img src="./images/liveTicket.png" alt="Live Order Ticket" width="420" /> |
 
 ### Custom Entrée Builder & Pantry
 
