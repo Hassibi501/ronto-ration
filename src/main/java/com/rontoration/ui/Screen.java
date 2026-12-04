@@ -1,14 +1,21 @@
 package com.rontoration.ui;
 
+import com.rontoration.models.Entree;
+import com.rontoration.models.EntreeCategory;
 import com.rontoration.models.Order;
 import com.rontoration.models.OrderItem;
+import com.rontoration.models.Size;
 
+import java.util.Locale;
 import java.util.List;
 
 public class Screen {
     private static final int USER_MENU_INDENT_COUNT = TextFormatter.COMPACT_MENU_LEFT_MARGIN + 4;
     private static final String COMPACT_BLOCK_CENTERED_DIVIDER = TextFormatter.formatCenteredLine(TextFormatter.formatHorizontalDivider('-', TextFormatter.COMPACT_MENU_WIDTH));
     private static final String MEDIUM_BLOCK_CENTERED_DIVIDER = TextFormatter.formatCenteredLine(TextFormatter.formatHorizontalDivider('-', TextFormatter.MEDIUM_BLOCK_WIDTH));
+    private static final int MEDIUM_BLOCK_LEFT_MARGIN = (TextFormatter.MAX_LINE_WIDTH - TextFormatter.MEDIUM_BLOCK_WIDTH) / 2;
+    private static final int MEDIUM_MENU_INDENT_COUNT = MEDIUM_BLOCK_LEFT_MARGIN + 4;
+    private static final int MEDIUM_MENU_CONTENT_WIDTH = TextFormatter.MEDIUM_BLOCK_WIDTH - 4;
 
     // =========================================================================
     // Top-Level Screens
@@ -103,6 +110,141 @@ public class Screen {
         addLine(strBuilder, TextFormatter.formatBoxedDivider());
         addLine(strBuilder, TextFormatter.formatBoxedWrappedText("3. Menu Navigation: From the Home Screen, select 1) View Full Menu anytime to view the menu board again, 2) New Order Screen to start an order, or 0) Exit Terminal to quit."));
         addLine(strBuilder, TextFormatter.formatHorizontalDivider('='));
+
+        System.out.println(strBuilder);
+    }
+
+    // =========================================================================
+    // Custom Entree Builder Screens
+    // =========================================================================
+    // =========================================================================
+    // Custom Entree Builder Screens
+    // =========================================================================
+    public static void displaySectionBanner(String title, String tagline) {
+        StringBuilder strBuilder = new StringBuilder();
+
+        addLine(strBuilder, TextFormatter.formatBannerHeader(title));
+        addLine(strBuilder, TextFormatter.formatCenteredLine(tagline));
+        addLine(strBuilder, TextFormatter.formatHorizontalDivider('='));
+
+        System.out.println(strBuilder);
+    }
+
+    public static void entreeBuilderHeader() {
+        displaySectionBanner("CUSTOM ENTREE BUILDER", "\"Crafted Your Way, Fresh Off the Roaster.\"");
+    }
+
+    public static void entreeCategoryMenu() {
+        StringBuilder strBuilder = new StringBuilder();
+        EntreeCategory[] availableCategories = EntreeCategory.values();
+
+        addLine(strBuilder, formatCenteredUserMenuBanner("ENTREE CATEGORY"));
+
+        for (int categoryIndex = 0; categoryIndex < availableCategories.length; categoryIndex++) {
+            EntreeCategory currentCategory = availableCategories[categoryIndex];
+            String numberedCategoryOption = (categoryIndex + 1) + ") " + currentCategory.getDisplayName();
+
+            addLine(strBuilder, TextFormatter.formatIndentedParagraph(numberedCategoryOption, USER_MENU_INDENT_COUNT));
+        }
+
+        addLine(strBuilder, COMPACT_BLOCK_CENTERED_DIVIDER);
+        System.out.println(strBuilder);
+    }
+
+    public static void entreeBaseStyleMenu(EntreeCategory selectedCategory) {
+        if (selectedCategory == null) {
+            throw new IllegalArgumentException("Selected entree category cannot be null.");
+        }
+
+        StringBuilder strBuilder = new StringBuilder();
+        String categoryBannerTitle = selectedCategory.getDisplayName().toUpperCase(Locale.ROOT);
+
+        addLine(strBuilder, formatCenteredUserMenuBanner(categoryBannerTitle));
+        addLine(strBuilder, TextFormatter.formatCenteredLine("Choose a Base Style"));
+        addLine(strBuilder, COMPACT_BLOCK_CENTERED_DIVIDER);
+
+        List<String> availableBaseStyles = selectedCategory.getBaseStyles();
+        for (int baseStyleIndex = 0; baseStyleIndex < availableBaseStyles.size(); baseStyleIndex++) {
+            String numberedBaseStyleOption = (baseStyleIndex + 1) + ") " + availableBaseStyles.get(baseStyleIndex);
+            addLine(strBuilder, TextFormatter.formatIndentedParagraph(numberedBaseStyleOption, USER_MENU_INDENT_COUNT));
+        }
+
+        addLine(strBuilder, COMPACT_BLOCK_CENTERED_DIVIDER);
+        System.out.println(strBuilder);
+    }
+
+    public static void entreeSizeMenu(EntreeCategory selectedCategory, String selectedBaseStyle) {
+        if (selectedCategory == null) {
+            throw new IllegalArgumentException("Selected entree category cannot be null.");
+        }
+
+        if (selectedBaseStyle == null || selectedBaseStyle.isBlank()) {
+            throw new IllegalArgumentException("Selected base style cannot be null or blank.");
+        }
+
+        StringBuilder strBuilder = new StringBuilder();
+        String baseStyleBannerTitle = selectedBaseStyle.toUpperCase(Locale.ROOT);
+
+        addLine(strBuilder, formatCenteredMediumBanner(baseStyleBannerTitle));
+        addLine(strBuilder, TextFormatter.formatCenteredLine("Choose a Size (1-3 or Jawa / Smuggler / Smug / Hutt)"));
+        addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
+
+        Size[] availableSizes = Size.values();
+        for (int sizeIndex = 0; sizeIndex < availableSizes.length; sizeIndex++) {
+            Size currentSize = availableSizes[sizeIndex];
+            String numberedSizeLabel = (sizeIndex + 1) + ") " + currentSize.getDisplayName();
+            String formattedSizePrice = String.format("%.1f Cr", selectedCategory.getBaseStylePrice(currentSize));
+
+            addLine(strBuilder, TextFormatter.formatCenteredSplitRow(numberedSizeLabel, formattedSizePrice));
+        }
+
+        addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
+        System.out.println(strBuilder);
+    }
+
+    public static void entreePrepPromptHeader() {
+        StringBuilder strBuilder = new StringBuilder();
+
+        addLine(strBuilder, formatCenteredUserMenuBanner("KITCHEN PREP"));
+        addLine(strBuilder, TextFormatter.formatCenteredLine("Podracer-Thruster Seared (0.0 Cr)"));
+        addLine(strBuilder, COMPACT_BLOCK_CENTERED_DIVIDER);
+
+        System.out.println(strBuilder);
+    }
+
+    public static void entreeConfirmation(Entree completedEntree) {
+        if (completedEntree == null) {
+            throw new IllegalArgumentException("Completed entree cannot be null.");
+        }
+
+        StringBuilder strBuilder = new StringBuilder();
+
+        addLine(strBuilder, formatCenteredMediumBanner("ENTREE ADDED TO ORDER"));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph(
+                "Category:   " + completedEntree.getCategory().getDisplayName(),
+                MEDIUM_MENU_INDENT_COUNT,
+                MEDIUM_MENU_CONTENT_WIDTH
+        ));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph(
+                "Base Style: " + completedEntree.getBaseStyle(),
+                MEDIUM_MENU_INDENT_COUNT,
+                MEDIUM_MENU_CONTENT_WIDTH
+        ));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph(
+                "Size:       " + completedEntree.getSize().getDisplayName(),
+                MEDIUM_MENU_INDENT_COUNT,
+                MEDIUM_MENU_CONTENT_WIDTH
+        ));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph(
+                "Prep:       " + completedEntree.getPrepLabel() + " (0.0 Cr)",
+                MEDIUM_MENU_INDENT_COUNT,
+                MEDIUM_MENU_CONTENT_WIDTH
+        ));
+        addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
+
+        String formattedSubtotal = String.format("%.1f Cr", completedEntree.getPrice());
+        addLine(strBuilder, TextFormatter.formatCenteredSplitRow("Entree Subtotal", formattedSubtotal));
+        addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
 
         System.out.println(strBuilder);
     }

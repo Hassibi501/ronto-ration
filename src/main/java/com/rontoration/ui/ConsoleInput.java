@@ -13,7 +13,7 @@ public class ConsoleInput {
 
             if (userInput.isEmpty()) {
                 System.out.println();
-                Screen.displayError("Input can not be empty.");
+                Screen.displayError("Input cannot be empty.");
                 continue;
             }
 
@@ -29,5 +29,15 @@ public class ConsoleInput {
 
     public static int getMenuInput(String promptMessage, String regex, String errorMessage) {
         return Integer.parseInt(getValidUserInput(promptMessage, regex, errorMessage));
+    }
+
+    public static boolean getYesNoInput(String promptMessage, String errorMessage) {
+        String validYesNoInput = getValidUserInput(
+                promptMessage,
+                "(?i)^(y|yes|n|no)$",
+                errorMessage
+        );
+
+        return validYesNoInput.equalsIgnoreCase("y") || validYesNoInput.equalsIgnoreCase("yes");
     }
 }
