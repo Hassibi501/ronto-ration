@@ -1,5 +1,7 @@
 package com.rontoration.ui;
 
+import com.rontoration.models.CantinaPour;
+import com.rontoration.models.CantinaPourFlavor;
 import com.rontoration.models.Entree;
 import com.rontoration.models.EntreeCategory;
 import com.rontoration.models.Order;
@@ -345,6 +347,89 @@ public class Screen {
                     hangingIndent
             ));
         }
+    }
+
+    // =========================================================================
+    // Cantina Pour (Drink) Screens
+    // =========================================================================
+    public static void cantinaPourHeader() {
+        displaySectionBanner("CANTINA POURS (DRINKS)", "\"Cold Pours from Across the Outer Rim.\"");
+    }
+
+    public static void cantinaPourSizeMenu() {
+        StringBuilder strBuilder = new StringBuilder();
+
+        addLine(strBuilder, formatCenteredMediumBanner("CANTINA POUR SIZE"));
+        addLine(strBuilder, TextFormatter.formatCenteredLine("Choose a Size (1-3 or Jawa / Smuggler / Smug / Hutt)"));
+        addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
+
+        Size[] availableSizes = Size.values();
+        for (int sizeIndex = 0; sizeIndex < availableSizes.length; sizeIndex++) {
+            Size currentSize = availableSizes[sizeIndex];
+            String numberedSizeLabel = (sizeIndex + 1) + ") " + currentSize.getDisplayName();
+            String formattedSizePrice = String.format("%.1f Cr", CantinaPour.getPriceForSize(currentSize));
+
+            addLine(strBuilder, TextFormatter.formatCenteredSplitRow(numberedSizeLabel, formattedSizePrice));
+        }
+
+        addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
+        System.out.println(strBuilder);
+    }
+
+    public static void cantinaPourFlavorMenu(Size selectedSize) {
+        if (selectedSize == null) {
+            throw new IllegalArgumentException("Drink size cannot be null.");
+        }
+
+        StringBuilder strBuilder = new StringBuilder();
+        String sizeBannerTitle = selectedSize.getDisplayName().toUpperCase(Locale.ROOT);
+
+        addLine(strBuilder, formatCenteredMediumBanner(sizeBannerTitle));
+        addLine(strBuilder, TextFormatter.formatCenteredLine("Choose a Cantina Pour Flavor"));
+        addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
+
+        CantinaPourFlavor[] availableFlavors = CantinaPourFlavor.values();
+        for (int flavorIndex = 0; flavorIndex < availableFlavors.length; flavorIndex++) {
+            String numberedFlavorOption = (flavorIndex + 1) + ") " + availableFlavors[flavorIndex].getMenuLabel();
+            addLine(strBuilder, TextFormatter.formatIndentedParagraph(
+                    numberedFlavorOption,
+                    MEDIUM_MENU_INDENT_COUNT,
+                    MEDIUM_MENU_CONTENT_WIDTH
+            ));
+        }
+
+        addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
+        System.out.println(strBuilder);
+    }
+
+    public static void cantinaPourConfirmation(CantinaPour completedDrink) {
+        if (completedDrink == null) {
+            throw new IllegalArgumentException("Completed drink cannot be null.");
+        }
+
+        StringBuilder strBuilder = new StringBuilder();
+        int detailHangingIndent = 8;
+
+        addLine(strBuilder, formatCenteredMediumBanner("DRINK ADDED TO ORDER"));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph(
+                "Flavor: " + completedDrink.getFlavor().getMenuLabel(),
+                MEDIUM_MENU_INDENT_COUNT,
+                MEDIUM_MENU_CONTENT_WIDTH,
+                detailHangingIndent
+        ));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph(
+                "Size:   " + completedDrink.getSize().getDisplayName(),
+                MEDIUM_MENU_INDENT_COUNT,
+                MEDIUM_MENU_CONTENT_WIDTH,
+                detailHangingIndent
+        ));
+        addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
+
+        String formattedSubtotal = String.format("%.1f Cr", completedDrink.getPrice());
+        addLine(strBuilder, TextFormatter.formatCenteredSplitRow("Drink Subtotal", formattedSubtotal));
+        addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
+
+        System.out.println(strBuilder);
     }
 
     // =========================================================================

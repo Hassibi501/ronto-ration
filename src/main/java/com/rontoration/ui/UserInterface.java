@@ -1,5 +1,7 @@
 package com.rontoration.ui;
 
+import com.rontoration.models.CantinaPour;
+import com.rontoration.models.CantinaPourFlavor;
 import com.rontoration.models.Entree;
 import com.rontoration.models.EntreeCategory;
 import com.rontoration.models.Order;
@@ -54,7 +56,7 @@ public class UserInterface {
 
             switch (menuOption) {
                 case 1 -> buildCustomEntree(activeOrder);
-                case 2 -> Screen.displayMessage("Cantina Pour (Drink) menu is coming soon.");
+                case 2 -> addCantinaPour(activeOrder);
                 case 3 -> Screen.displayMessage("Street Snack (Main Side) menu is coming soon.");
                 case 4 -> handleCheckout(activeOrder);
                 case 0 -> {
@@ -170,6 +172,43 @@ public class UserInterface {
 
         System.out.println();
         return isPodracerThrusterSeared;
+    }
+
+    private void addCantinaPour(Order activeOrder) {
+        Screen.cantinaPourHeader();
+
+        Size selectedSize = promptCantinaPourSize();
+        CantinaPourFlavor selectedFlavor = promptCantinaPourFlavor(selectedSize);
+
+        CantinaPour completedDrink = new CantinaPour(selectedSize, selectedFlavor);
+        activeOrder.addItem(completedDrink);
+        Screen.cantinaPourConfirmation(completedDrink);
+    }
+
+    private Size promptCantinaPourSize() {
+        Screen.cantinaPourSizeMenu();
+
+        String rawSizeInput = ConsoleInput.getValidUserInput(
+                "Select size (1-3 or Jawa/Smuggler/Smug/Hutt):",
+                "(?i)^(1|2|3|jawa|smuggler|smug|hutt)$",
+                "Please enter 1, 2, 3, or Jawa, Smuggler, Smug, or Hutt."
+        );
+
+        System.out.println();
+        return Size.fromInput(rawSizeInput);
+    }
+
+    private CantinaPourFlavor promptCantinaPourFlavor(Size selectedSize) {
+        Screen.cantinaPourFlavorMenu(selectedSize);
+
+        int flavorMenuChoice = ConsoleInput.getMenuInput(
+                "Select flavor (1-7):",
+                "^[1-7]$",
+                "Please enter a number from 1 to 7 to choose a flavor."
+        );
+
+        System.out.println();
+        return CantinaPourFlavor.fromMenuChoice(flavorMenuChoice);
     }
 
     private void handleCheckout(Order activeOrder) {
