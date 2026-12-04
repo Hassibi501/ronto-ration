@@ -374,9 +374,7 @@ public class TextFormatter {
             return String.format(splitRowFormat, "", rightText).stripTrailing();
         }
 
-        String rowBuilder = buildCenteredSplitRowLines(rightText, wrappedLeftLines, splitRowFormat);
-
-        return rowBuilder.toString();
+        return buildCenteredSplitRowLines(rightText, wrappedLeftLines, splitRowFormat);
     }
 
 

@@ -13,15 +13,13 @@ public class ConsoleInput {
 
             if (userInput.isEmpty()) {
                 System.out.println();
-                System.out.println(TextFormatter.formatIndentedParagraph("Error: Input can not be empty.", TextFormatter.COMPACT_MENU_LEFT_MARGIN));
-                System.out.println();
+                Screen.displayError("Input can not be empty.");
                 continue;
             }
 
             if (!userInput.matches(regex)) {
                 System.out.println();
-                System.out.println(TextFormatter.formatCenteredLine(errorMessage));
-                System.out.println();
+                Screen.displayError(errorMessage);
                 continue;
             }
 
