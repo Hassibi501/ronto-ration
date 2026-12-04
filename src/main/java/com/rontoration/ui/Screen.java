@@ -1,5 +1,6 @@
 package com.rontoration.ui;
 
+import com.rontoration.io.ReceiptFormatter;
 import com.rontoration.models.CantinaPour;
 import com.rontoration.models.CantinaPourFlavor;
 import com.rontoration.models.Entree;
@@ -481,6 +482,34 @@ public class Screen {
         String formattedSubtotal = String.format("%.1f Cr", completedSnack.getPrice());
         addLine(strBuilder, TextFormatter.formatCenteredSplitRow("Snack Subtotal", formattedSubtotal));
         addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
+
+        System.out.println(strBuilder);
+    }
+
+    // =========================================================================
+    // Checkout Screens
+    // =========================================================================
+    public static void checkoutScreen(Order order) {
+        if (order == null) {
+            throw new IllegalArgumentException("Order cannot be null.");
+        }
+
+        displaySectionBanner("CHECKOUT SUMMARY", "\"Review Your Order Before Finalizing.\"");
+
+        StringBuilder strBuilder = new StringBuilder();
+        addLine(strBuilder, formatCenteredMediumBanner("ORDER SUMMARY"));
+        strBuilder.append(ReceiptFormatter.buildItemizedBreakdown(order));
+
+        System.out.println(strBuilder);
+    }
+
+    public static void checkoutMenu() {
+        StringBuilder strBuilder = new StringBuilder();
+
+        addLine(strBuilder, formatCenteredUserMenuBanner("CHECKOUT OPTIONS"));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph("1) Confirm Order", USER_MENU_INDENT_COUNT));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph("0) Cancel Order", USER_MENU_INDENT_COUNT));
+        addLine(strBuilder, COMPACT_BLOCK_CENTERED_DIVIDER);
 
         System.out.println(strBuilder);
     }
