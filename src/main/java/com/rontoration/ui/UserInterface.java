@@ -3,7 +3,13 @@ package com.rontoration.ui;
 import com.rontoration.models.Entree;
 import com.rontoration.models.EntreeCategory;
 import com.rontoration.models.Order;
+import com.rontoration.models.PantryCategory;
+import com.rontoration.models.PantryItem;
 import com.rontoration.models.Size;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public class UserInterface {
     public void display() {
@@ -26,10 +32,10 @@ public class UserInterface {
                 case 0 -> {
                     Screen.displayCenteredMessage("Thank you for visiting our restaurant!");
                     return;
-                }// case 0
-            }// switch
-        }// while
-    }// display()
+                }
+            }
+        }
+    }
 
     private void newOrderScreen() {
         Order activeOrder = new Order();
@@ -54,8 +60,8 @@ public class UserInterface {
                 case 0 -> {
                     Screen.displayCenteredMessage("Order canceled. Returning to the Home Terminal.");
                     return;
-                }// case 0
-            }// switch
+                }
+            }
         }
     }
 
@@ -65,9 +71,16 @@ public class UserInterface {
         EntreeCategory selectedCategory = promptEntreeCategory();
         String selectedBaseStyle = promptEntreeBaseStyle(selectedCategory);
         Size selectedSize = promptEntreeSize(selectedCategory, selectedBaseStyle);
+        Map<PantryItem, Integer> selectedPantryItems = promptEntreePantry(selectedSize);
         boolean isPodracerThrusterSeared = promptPodracerThrusterSeared();
 
-        Entree completedEntree = new Entree(selectedCategory, selectedBaseStyle, selectedSize, isPodracerThrusterSeared);
+        Entree completedEntree = new Entree(
+                selectedCategory,
+                selectedBaseStyle,
+                selectedSize,
+                selectedPantryItems,
+                isPodracerThrusterSeared
+        );
         activeOrder.addItem(completedEntree);
         Screen.entreeConfirmation(completedEntree);
     }
@@ -82,7 +95,6 @@ public class UserInterface {
         );
 
         System.out.println();
-
         return EntreeCategory.fromMenuChoice(categoryMenuChoice);
     }
 
@@ -96,10 +108,8 @@ public class UserInterface {
         );
 
         System.out.println();
-
         return selectedCategory.getBaseStyle(baseStyleMenuChoice);
     }
-
 
     private Size promptEntreeSize(EntreeCategory selectedCategory, String selectedBaseStyle) {
         Screen.entreeSizeMenu(selectedCategory, selectedBaseStyle);
@@ -111,8 +121,43 @@ public class UserInterface {
         );
 
         System.out.println();
-
         return Size.fromInput(rawSizeInput);
+    }
+
+    private Map<PantryItem, Integer> promptEntreePantry(Size selectedSize) {
+        Map<PantryItem, Integer> selectedPantryItems = new LinkedHashMap<>();
+
+        for (PantryCategory pantryCategory : PantryCategory.values()) {
+            promptPantrySection(pantryCategory, selectedSize, selectedPantryItems);
+        }
+
+        return selectedPantryItems;
+    }
+
+    private void promptPantrySection(
+            PantryCategory pantryCategory,
+            Size selectedSize,
+            Map<PantryItem, Integer> selectedPantryItems
+    ) {
+        List<PantryItem> sectionItems = PantryItem.getByCategory(pantryCategory);
+        int maxOption = sectionItems.size();
+        String optionRegex = "^[0-" + maxOption + "]$";
+        String promptMessage = "Add item (1-" + maxOption + ") or 0 when done:";
+        String errorMessage = "Please enter a number from 1 to " + maxOption + ", or 0 when done.";
+
+        while (true) {
+            Screen.entreePantryMenu(pantryCategory, selectedSize, selectedPantryItems);
+
+            int choice = ConsoleInput.getMenuInput(promptMessage, optionRegex, errorMessage);
+            System.out.println();
+
+            if (choice == 0) {
+                return;
+            }
+
+            PantryItem chosenItem = sectionItems.get(choice - 1);
+            selectedPantryItems.merge(chosenItem, 1, Integer::sum);
+        }
     }
 
     private boolean promptPodracerThrusterSeared() {
@@ -124,7 +169,6 @@ public class UserInterface {
         );
 
         System.out.println();
-
         return isPodracerThrusterSeared;
     }
 
@@ -136,5 +180,4 @@ public class UserInterface {
 
         Screen.displayMessage("Proceeding to Checkout...");
     }
-
-}// Class
+}

@@ -4,10 +4,13 @@ import com.rontoration.models.Entree;
 import com.rontoration.models.EntreeCategory;
 import com.rontoration.models.Order;
 import com.rontoration.models.OrderItem;
+import com.rontoration.models.PantryCategory;
+import com.rontoration.models.PantryItem;
 import com.rontoration.models.Size;
 
-import java.util.Locale;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 public class Screen {
     private static final int USER_MENU_INDENT_COUNT = TextFormatter.COMPACT_MENU_LEFT_MARGIN + 4;
@@ -117,9 +120,6 @@ public class Screen {
     // =========================================================================
     // Custom Entree Builder Screens
     // =========================================================================
-    // =========================================================================
-    // Custom Entree Builder Screens
-    // =========================================================================
     public static void displaySectionBanner(String title, String tagline) {
         StringBuilder strBuilder = new StringBuilder();
 
@@ -202,6 +202,65 @@ public class Screen {
         System.out.println(strBuilder);
     }
 
+    public static void entreePantryMenu(
+            PantryCategory pantryCategory,
+            Size selectedSize,
+            Map<PantryItem, Integer> currentSelections
+    ) {
+        if (pantryCategory == null) {
+            throw new IllegalArgumentException("Pantry category cannot be null.");
+        }
+
+        if (selectedSize == null) {
+            throw new IllegalArgumentException("Size cannot be null.");
+        }
+
+        StringBuilder strBuilder = new StringBuilder();
+        String sectionBannerTitle = pantryCategory.getDisplayName().toUpperCase(Locale.ROOT);
+        String pricingSubtitle;
+
+        if (pantryCategory.isPaid()) {
+            pricingSubtitle = String.format(
+                    "%s: %.1f Cr | Extra Portion: +%.1f Cr",
+                    selectedSize.getDisplayName(),
+                    pantryCategory.getFirstPortionPrice(selectedSize),
+                    pantryCategory.getExtraPortionPrice(selectedSize)
+            );
+        } else {
+            pricingSubtitle = "Included with all entrees (0.0 Cr)";
+        }
+
+        addLine(strBuilder, formatCenteredMediumBanner(sectionBannerTitle));
+        addLine(strBuilder, TextFormatter.formatCenteredLine(pricingSubtitle));
+        addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
+
+        List<PantryItem> sectionItems = PantryItem.getByCategory(pantryCategory);
+        for (int itemIndex = 0; itemIndex < sectionItems.size(); itemIndex++) {
+            PantryItem currentItem = sectionItems.get(itemIndex);
+            StringBuilder optionText = new StringBuilder();
+            optionText.append(itemIndex + 1).append(") ").append(currentItem.getMenuLabel());
+
+            if (currentSelections != null && currentSelections.containsKey(currentItem)) {
+                optionText.append(" [x").append(currentSelections.get(currentItem)).append("]");
+            }
+
+            addLine(strBuilder, TextFormatter.formatIndentedParagraph(
+                    optionText.toString(),
+                    MEDIUM_MENU_INDENT_COUNT,
+                    MEDIUM_MENU_CONTENT_WIDTH
+            ));
+        }
+
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph(
+                "0) Done / Continue",
+                MEDIUM_MENU_INDENT_COUNT,
+                MEDIUM_MENU_CONTENT_WIDTH
+        ));
+        addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
+
+        System.out.println(strBuilder);
+    }
+
     public static void entreePrepPromptHeader() {
         StringBuilder strBuilder = new StringBuilder();
 
@@ -218,27 +277,48 @@ public class Screen {
         }
 
         StringBuilder strBuilder = new StringBuilder();
+        int detailHangingIndent = 12;
 
         addLine(strBuilder, formatCenteredMediumBanner("ENTREE ADDED TO ORDER"));
         addLine(strBuilder, TextFormatter.formatIndentedParagraph(
                 "Category:   " + completedEntree.getCategory().getDisplayName(),
                 MEDIUM_MENU_INDENT_COUNT,
-                MEDIUM_MENU_CONTENT_WIDTH
+                MEDIUM_MENU_CONTENT_WIDTH,
+                detailHangingIndent
         ));
         addLine(strBuilder, TextFormatter.formatIndentedParagraph(
                 "Base Style: " + completedEntree.getBaseStyle(),
                 MEDIUM_MENU_INDENT_COUNT,
-                MEDIUM_MENU_CONTENT_WIDTH
+                MEDIUM_MENU_CONTENT_WIDTH,
+                detailHangingIndent
         ));
         addLine(strBuilder, TextFormatter.formatIndentedParagraph(
                 "Size:       " + completedEntree.getSize().getDisplayName(),
                 MEDIUM_MENU_INDENT_COUNT,
-                MEDIUM_MENU_CONTENT_WIDTH
+                MEDIUM_MENU_CONTENT_WIDTH,
+                detailHangingIndent
         ));
+
+        if (completedEntree.getPantrySelections().isEmpty()) {
+            addLine(strBuilder, TextFormatter.formatIndentedParagraph(
+                    "Pantry:     None",
+                    MEDIUM_MENU_INDENT_COUNT,
+                    MEDIUM_MENU_CONTENT_WIDTH,
+                    detailHangingIndent
+            ));
+        } else {
+            appendPantryConfirmationLine(strBuilder, "Proteins:   ", completedEntree, PantryCategory.ROASTER_PROTEINS, detailHangingIndent);
+            appendPantryConfirmationLine(strBuilder, "Imports:    ", completedEntree, PantryCategory.RARE_IMPORTS, detailHangingIndent);
+            appendPantryConfirmationLine(strBuilder, "Fixings:    ", completedEntree, PantryCategory.FIXINGS, detailHangingIndent);
+            appendPantryConfirmationLine(strBuilder, "Sauces:     ", completedEntree, PantryCategory.SAUCES, detailHangingIndent);
+            appendPantryConfirmationLine(strBuilder, "On Side:    ", completedEntree, PantryCategory.ACCOMPANIMENTS, detailHangingIndent);
+        }
+
         addLine(strBuilder, TextFormatter.formatIndentedParagraph(
                 "Prep:       " + completedEntree.getPrepLabel() + " (0.0 Cr)",
                 MEDIUM_MENU_INDENT_COUNT,
-                MEDIUM_MENU_CONTENT_WIDTH
+                MEDIUM_MENU_CONTENT_WIDTH,
+                detailHangingIndent
         ));
         addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
 
@@ -247,6 +327,24 @@ public class Screen {
         addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
 
         System.out.println(strBuilder);
+    }
+
+    private static void appendPantryConfirmationLine(
+            StringBuilder strBuilder,
+            String label,
+            Entree completedEntree,
+            PantryCategory pantryCategory,
+            int hangingIndent
+    ) {
+        String categorySummary = completedEntree.getFormattedPantrySummary(pantryCategory);
+        if (!categorySummary.equals("None")) {
+            addLine(strBuilder, TextFormatter.formatIndentedParagraph(
+                    label + categorySummary,
+                    MEDIUM_MENU_INDENT_COUNT,
+                    MEDIUM_MENU_CONTENT_WIDTH,
+                    hangingIndent
+            ));
+        }
     }
 
     // =========================================================================
