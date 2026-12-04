@@ -7,7 +7,5 @@ public class Main {
         UserInterface userInterface = new UserInterface();
 
         userInterface.display();
-
-        System.out.print("\nEnd Of Program.");
     }
 }

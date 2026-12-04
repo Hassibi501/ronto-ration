@@ -24,6 +24,10 @@ public class Order {
         return items.isEmpty();
     }
 
+    public void clear() {
+        items.clear();
+    }
+
     public double getTotal() {
         BigDecimal total = BigDecimal.ZERO;
 

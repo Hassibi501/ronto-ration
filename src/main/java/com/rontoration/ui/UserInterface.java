@@ -1,5 +1,6 @@
 package com.rontoration.ui;
 
+import com.rontoration.io.ReceiptFileManager;
 import com.rontoration.models.CantinaPour;
 import com.rontoration.models.CantinaPourFlavor;
 import com.rontoration.models.Entree;
@@ -11,6 +12,8 @@ import com.rontoration.models.Size;
 import com.rontoration.models.StreetSnack;
 import com.rontoration.models.StreetSnackType;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,7 +63,11 @@ public class UserInterface {
                 case 1 -> buildCustomEntree(activeOrder);
                 case 2 -> addCantinaPour(activeOrder);
                 case 3 -> addStreetSnack(activeOrder);
-                case 4 -> handleCheckout(activeOrder);
+                case 4 -> {
+                    if (handleCheckout(activeOrder)) {
+                        return;
+                    }
+                }
                 case 0 -> {
                     Screen.displayCenteredMessage("Order canceled. Returning to the Home Terminal.");
                     return;
@@ -236,12 +243,37 @@ public class UserInterface {
         return StreetSnackType.fromMenuChoice(snackMenuChoice);
     }
 
-    private void handleCheckout(Order activeOrder) {
+    private boolean handleCheckout(Order activeOrder) {
         if (!activeOrder.canCheckOut()) {
             Screen.displayError("Cannot checkout an empty order. Add at least one entree, drink, or street snack first.");
-            return;
+            return false;
         }
 
-        Screen.displayMessage("Proceeding to Checkout...");
+        Screen.checkoutScreen(activeOrder);
+        Screen.checkoutMenu();
+
+        int checkoutChoice = ConsoleInput.getMenuInput(
+                "Please enter Checkout option (1 or 0):",
+                "^[10]$",
+                "Please enter 1 to confirm order or 0 to cancel order."
+        );
+
+        System.out.println();
+
+        if (checkoutChoice == 0) {
+            activeOrder.clear();
+            Screen.displayCenteredMessage("Order canceled. Returning to the Home Terminal.");
+            return true;
+        }
+
+        try {
+            Path savedReceiptPath = ReceiptFileManager.saveReceipt(activeOrder);
+            activeOrder.clear();
+            Screen.displayMessage("Order confirmed! Receipt saved to: " + savedReceiptPath);
+            return true;
+        } catch (IOException exception) {
+            Screen.displayError("Could not save receipt file: " + exception.getMessage());
+            return false;
+        }
     }
 }
