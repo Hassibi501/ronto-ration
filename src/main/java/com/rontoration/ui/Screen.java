@@ -9,6 +9,8 @@ import com.rontoration.models.OrderItem;
 import com.rontoration.models.PantryCategory;
 import com.rontoration.models.PantryItem;
 import com.rontoration.models.Size;
+import com.rontoration.models.StreetSnack;
+import com.rontoration.models.StreetSnackType;
 
 import java.util.List;
 import java.util.Locale;
@@ -427,6 +429,57 @@ public class Screen {
 
         String formattedSubtotal = String.format("%.1f Cr", completedDrink.getPrice());
         addLine(strBuilder, TextFormatter.formatCenteredSplitRow("Drink Subtotal", formattedSubtotal));
+        addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
+
+        System.out.println(strBuilder);
+    }
+
+    // =========================================================================
+    // Street Snack (Main Side) Screens
+    // =========================================================================
+    public static void streetSnackHeader() {
+        displaySectionBanner("STREET SNACKS (MAIN SIDES)", "\"Crisp, Spiced Bites Straight from the Bazaar.\"");
+    }
+
+    public static void streetSnackMenu() {
+        StringBuilder strBuilder = new StringBuilder();
+        String formattedFlatPrice = String.format("%.1f Cr", StreetSnack.FLAT_PRICE);
+
+        addLine(strBuilder, formatCenteredMediumBanner("STREET SNACKS"));
+        addLine(strBuilder, TextFormatter.formatCenteredLine("All Street Snacks - " + formattedFlatPrice + " Flat"));
+        addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
+
+        StreetSnackType[] availableSnacks = StreetSnackType.values();
+        for (int snackIndex = 0; snackIndex < availableSnacks.length; snackIndex++) {
+            StreetSnackType currentSnack = availableSnacks[snackIndex];
+            String numberedSnackLabel = (snackIndex + 1) + ") " + currentSnack.getMenuLabel();
+
+            addLine(strBuilder, TextFormatter.formatCenteredSplitRow(numberedSnackLabel, formattedFlatPrice));
+        }
+
+        addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
+        System.out.println(strBuilder);
+    }
+
+    public static void streetSnackConfirmation(StreetSnack completedSnack) {
+        if (completedSnack == null) {
+            throw new IllegalArgumentException("Completed street snack cannot be null.");
+        }
+
+        StringBuilder strBuilder = new StringBuilder();
+        int detailHangingIndent = 7;
+
+        addLine(strBuilder, formatCenteredMediumBanner("SNACK ADDED TO ORDER"));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph(
+                "Snack: " + completedSnack.getSnackType().getMenuLabel(),
+                MEDIUM_MENU_INDENT_COUNT,
+                MEDIUM_MENU_CONTENT_WIDTH,
+                detailHangingIndent
+        ));
+        addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
+
+        String formattedSubtotal = String.format("%.1f Cr", completedSnack.getPrice());
+        addLine(strBuilder, TextFormatter.formatCenteredSplitRow("Snack Subtotal", formattedSubtotal));
         addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
 
         System.out.println(strBuilder);

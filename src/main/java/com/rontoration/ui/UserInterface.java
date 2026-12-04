@@ -8,6 +8,8 @@ import com.rontoration.models.Order;
 import com.rontoration.models.PantryCategory;
 import com.rontoration.models.PantryItem;
 import com.rontoration.models.Size;
+import com.rontoration.models.StreetSnack;
+import com.rontoration.models.StreetSnackType;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -57,7 +59,7 @@ public class UserInterface {
             switch (menuOption) {
                 case 1 -> buildCustomEntree(activeOrder);
                 case 2 -> addCantinaPour(activeOrder);
-                case 3 -> Screen.displayMessage("Street Snack (Main Side) menu is coming soon.");
+                case 3 -> addStreetSnack(activeOrder);
                 case 4 -> handleCheckout(activeOrder);
                 case 0 -> {
                     Screen.displayCenteredMessage("Order canceled. Returning to the Home Terminal.");
@@ -209,6 +211,29 @@ public class UserInterface {
 
         System.out.println();
         return CantinaPourFlavor.fromMenuChoice(flavorMenuChoice);
+    }
+
+    private void addStreetSnack(Order activeOrder) {
+        Screen.streetSnackHeader();
+
+        StreetSnackType selectedSnackType = promptStreetSnack();
+        StreetSnack completedSnack = new StreetSnack(selectedSnackType);
+
+        activeOrder.addItem(completedSnack);
+        Screen.streetSnackConfirmation(completedSnack);
+    }
+
+    private StreetSnackType promptStreetSnack() {
+        Screen.streetSnackMenu();
+
+        int snackMenuChoice = ConsoleInput.getMenuInput(
+                "Select street snack (1-5):",
+                "^[1-5]$",
+                "Please enter a number from 1 to 5 to choose a street snack."
+        );
+
+        System.out.println();
+        return StreetSnackType.fromMenuChoice(snackMenuChoice);
     }
 
     private void handleCheckout(Order activeOrder) {
