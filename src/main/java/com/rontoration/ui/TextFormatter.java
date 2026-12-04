@@ -8,6 +8,7 @@ public class TextFormatter {
     public static final int MAX_LINE_WIDTH = 85;
     public static final int COMPACT_MENU_WIDTH = 45;
     public static final int COMPACT_MENU_LEFT_MARGIN = (MAX_LINE_WIDTH - COMPACT_MENU_WIDTH) / 2;
+    public static final int MEDIUM_BLOCK_WIDTH = 65;
     private static final int CELL_SIDE_PADDING = 1;
     private static final String CELL_PADDING_SPACE = " ".repeat(CELL_SIDE_PADDING);
     private static final String TABLE_COLUMN_SEPARATOR = CELL_PADDING_SPACE + "|" + CELL_PADDING_SPACE;
@@ -42,11 +43,15 @@ public class TextFormatter {
                     CELL_PADDING_SPACE + "%-" + TWO_COL_TABLE_CELL_WIDTH + "s" + CELL_PADDING_SPACE + "|";
 
 
-    //1-Column Framed Box Layout
+    // 1-Column Framed Box Layout
     private static final int SINGLE_COL_BOX_PIPE_COUNT = 2;
     private static final int SINGLE_COL_BOX_TOTAL_PADDING = CELL_SIDE_PADDING * 2;
     private static final int SINGLE_COL_BOX_CONTENT_WIDTH = MAX_LINE_WIDTH - SINGLE_COL_BOX_PIPE_COUNT - SINGLE_COL_BOX_TOTAL_PADDING;
     private static final String SINGLE_COL_BOX_ROW_FORMAT = "|" + CELL_PADDING_SPACE + "%-" + SINGLE_COL_BOX_CONTENT_WIDTH + "s" + CELL_PADDING_SPACE + "|";
+
+    // Borderless Split Row Layout
+    private static final int SPLIT_ROW_RIGHT_COL_WIDTH = 10;
+    private static final int SPLIT_ROW_COLUMN_GAP_WIDTH = 2;
 
     // General Lines, Headers, & Wrapping
     public static String formatHorizontalDivider() {
@@ -93,8 +98,17 @@ public class TextFormatter {
 
     public static String formatIndentedParagraph(String text, int indentSpaces) {
         int maxCharsPerLine = MAX_LINE_WIDTH - indentSpaces;
+        return formatIndentedParagraph(text, indentSpaces, maxCharsPerLine);
+    }
 
-        List<String> wrappedLines = splitIntoWrappedLines(text, maxCharsPerLine);
+    public static String formatIndentedParagraph(String text, int indentSpaces, int maxCharsPerLine) {
+        int autoHangingIndentWidth = findHangingIndentWidth(text.trim());
+        return formatIndentedParagraph(text, indentSpaces, maxCharsPerLine, autoHangingIndentWidth);
+
+    }
+
+    public static String formatIndentedParagraph(String text, int indentSpaces, int maxCharsPerLine, int hangingIndentWidth) {
+        List<String> wrappedLines = splitIntoWrappedLines(text, maxCharsPerLine, hangingIndentWidth);
 
         StringBuilder paragraphBuilder = new StringBuilder();
         String indentPrefix = " ".repeat(indentSpaces);
@@ -110,13 +124,57 @@ public class TextFormatter {
         return paragraphBuilder.toString();
     }
 
+    public static String formatCompactBlock(String text) {
+        return formatIndentedParagraph(text, COMPACT_MENU_LEFT_MARGIN, COMPACT_MENU_WIDTH);
+    }
+
+    public static String formatCompactLabeledBlock(String label, String message) {
+        if (label == null || label.isBlank()) {
+            return formatCompactBlock(message);
+        }
+
+        String labelPrefix = label.trim() + ": ";
+        String labeledText = labelPrefix + message.trim();
+
+        int hangingIndentWidth = labelPrefix.length();
+
+        return formatIndentedParagraph(labeledText, COMPACT_MENU_LEFT_MARGIN, COMPACT_MENU_WIDTH, hangingIndentWidth);
+    }
+
+    public static String formatCompactCenteredBlock(String text) {
+        List<String> wrappedLines = splitIntoWrappedLines(text, COMPACT_MENU_WIDTH, 0);
+
+        if (wrappedLines.isEmpty()) {
+            return "";
+        }
+
+        StringBuilder blockBuilder = new StringBuilder();
+
+        for (int lineIndex = 0; lineIndex < wrappedLines.size(); lineIndex++) {
+            String currentLine = wrappedLines.get(lineIndex);
+
+            String centeredLine = centerTextWithinWidth(currentLine, MAX_LINE_WIDTH).stripTrailing();
+            blockBuilder.append(centeredLine);
+
+            if (lineIndex < wrappedLines.size() - 1) {
+                blockBuilder.append("\n");
+            }
+        }
+
+        return blockBuilder.toString();
+    }
+
     public static List<String> splitIntoWrappedLines(String text, int maxCharsPerLine) {
+        int autoHangingIndentWidth = findHangingIndentWidth(text.trim());
+
+        return splitIntoWrappedLines(text, maxCharsPerLine, autoHangingIndentWidth);
+    }
+
+    public static List<String> splitIntoWrappedLines(String text, int maxCharsPerLine, int hangingIndentWidth) {
         List<String> wrappedLines = new ArrayList<>();
         String reducedRemainingTextToWrap = text.trim();
 
-        int hangingIndentWidth = findHangingIndentWidth(reducedRemainingTextToWrap);
-
-        if (hangingIndentWidth >= maxCharsPerLine) {
+        if (hangingIndentWidth < 0 || hangingIndentWidth >= maxCharsPerLine) {
             hangingIndentWidth = 0;
         }
 
@@ -272,7 +330,6 @@ public class TextFormatter {
         }
 
         StringBuilder boxBuilder = new StringBuilder();
-
         for (int lineIndex = 0; lineIndex < boxLines.size(); lineIndex++) {
             String lineText = boxLines.get(lineIndex);
 
@@ -291,7 +348,54 @@ public class TextFormatter {
         return boxBuilder.toString();
     }
 
+    // Borderless Split Rows
+    public static String formatCenteredSplitRow(String leftText, String rightText) {
+        return formatCenteredSplitRow(leftText, rightText, MEDIUM_BLOCK_WIDTH);
+    }
+
+    public static String formatCenteredSplitRow(String leftText, String rightText, int targetWidth) {
+        int leftMarginWidth = Math.max(0, (MAX_LINE_WIDTH - targetWidth) / 2);
+
+        String leftMarginSpaces = " ".repeat(leftMarginWidth);
+
+        int leftColWidth = targetWidth - SPLIT_ROW_RIGHT_COL_WIDTH - SPLIT_ROW_COLUMN_GAP_WIDTH;
+
+        if (leftColWidth <= 0) {
+            throw new IllegalArgumentException("targetWidth is too narrow for split row layout.");
+        }
+
+        String columnGapSpaces = " ".repeat(SPLIT_ROW_COLUMN_GAP_WIDTH);
+
+        String splitRowFormat = leftMarginSpaces + "%-" + leftColWidth + "s" + columnGapSpaces + "%" + SPLIT_ROW_RIGHT_COL_WIDTH + "s";
+
+        List<String> wrappedLeftLines = splitIntoWrappedLines(leftText, leftColWidth);
+
+        if (wrappedLeftLines.isEmpty()) {
+            return String.format(splitRowFormat, "", rightText).stripTrailing();
+        }
+
+        return buildCenteredSplitRowLines(rightText, wrappedLeftLines, splitRowFormat);
+    }
+
+
     // Internal Helpers
+    private static String buildCenteredSplitRowLines(String rightText, List<String> wrappedLeftLines, String splitRowFormat) {
+        StringBuilder rowBuilder = new StringBuilder();
+        for (int lineIndex = 0; lineIndex < wrappedLeftLines.size(); lineIndex++) {
+            String currentLeftLine = wrappedLeftLines.get(lineIndex);
+            String currentRightLine = (lineIndex == 0) ? rightText : "";
+
+            String completedLine = String.format(splitRowFormat, currentLeftLine, currentRightLine).stripTrailing();
+            rowBuilder.append(completedLine);
+
+            if (lineIndex < wrappedLeftLines.size() - 1) {
+                rowBuilder.append("\n");
+            }
+        }
+
+        return rowBuilder.toString();
+    }
+
     private static String centerTextWithinWidth(String text, int targetWidth) {
         if (text.length() >= targetWidth) {
             return text;

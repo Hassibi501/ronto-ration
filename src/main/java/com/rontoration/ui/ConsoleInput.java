@@ -12,16 +12,22 @@ public class ConsoleInput {
             String userInput = scanner.nextLine().trim();
 
             if (userInput.isEmpty()) {
-                System.out.println("Error: Input can not be empty.");
+                System.out.println();
+                Screen.displayError("Input can not be empty.");
                 continue;
             }
 
             if (!userInput.matches(regex)) {
-                System.out.println(errorMessage);
+                System.out.println();
+                Screen.displayError(errorMessage);
                 continue;
             }
 
             return userInput;
         }
+    }
+
+    public static int getMenuInput(String promptMessage, String regex, String errorMessage) {
+        return Integer.parseInt(getValidUserInput(promptMessage, regex, errorMessage));
     }
 }

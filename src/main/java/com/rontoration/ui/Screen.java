@@ -1,8 +1,14 @@
 package com.rontoration.ui;
 
+import com.rontoration.models.Order;
+import com.rontoration.models.OrderItem;
+
+import java.util.List;
+
 public class Screen {
-    private final static int USER_MENU_INDENT_COUNT = TextFormatter.COMPACT_MENU_LEFT_MARGIN + 4;
-    private final static String USER_MENU_CENTERED_HORIZONTAL_DIVIDER = TextFormatter.formatCenteredLine(TextFormatter.formatHorizontalDivider('-', TextFormatter.COMPACT_MENU_WIDTH));
+    private static final int USER_MENU_INDENT_COUNT = TextFormatter.COMPACT_MENU_LEFT_MARGIN + 4;
+    private static final String COMPACT_BLOCK_CENTERED_DIVIDER = TextFormatter.formatCenteredLine(TextFormatter.formatHorizontalDivider('-', TextFormatter.COMPACT_MENU_WIDTH));
+    private static final String MEDIUM_BLOCK_CENTERED_DIVIDER = TextFormatter.formatCenteredLine(TextFormatter.formatHorizontalDivider('-', TextFormatter.MEDIUM_BLOCK_WIDTH));
 
     // =========================================================================
     // Top-Level Screens
@@ -21,12 +27,12 @@ public class Screen {
         StringBuilder strBuilder = new StringBuilder();
 
         // Compact interactive menu (45 chars wide)
-        addLine(strBuilder, formatCenterUserMenuBanner("HOME SCREEN"));
+        addLine(strBuilder, formatCenteredUserMenuBanner("HOME MENU"));
         addLine(strBuilder, TextFormatter.formatIndentedParagraph("1) View Full Menu", USER_MENU_INDENT_COUNT));
         addLine(strBuilder, TextFormatter.formatIndentedParagraph("2) New Order Screen", USER_MENU_INDENT_COUNT));
         addLine(strBuilder, TextFormatter.formatIndentedParagraph("3) How To Order Guide", USER_MENU_INDENT_COUNT));
         addLine(strBuilder, TextFormatter.formatIndentedParagraph("0) Exit Terminal", USER_MENU_INDENT_COUNT));
-        addLine(strBuilder, USER_MENU_CENTERED_HORIZONTAL_DIVIDER);
+        addLine(strBuilder, COMPACT_BLOCK_CENTERED_DIVIDER);
 
         System.out.println(strBuilder);
     }
@@ -41,8 +47,49 @@ public class Screen {
         System.out.println(strBuilder);
     }
 
+    public static void liveTicket(Order order) {
+        StringBuilder strBuilder = new StringBuilder();
+
+        addLine(strBuilder, formatCenteredMediumBanner("CURRENT ORDER TICKET"));
+
+        if (order.isEmpty()) {
+            addLine(strBuilder, TextFormatter.formatCenteredLine("Current ticket is empty."));
+        } else {
+            List<OrderItem> items = order.getItems();
+
+            for (int itemIndex = 0; itemIndex < items.size(); itemIndex++) {
+                OrderItem currentItem = items.get(itemIndex);
+                String itemNumberedDescription = (itemIndex + 1) + ". " + currentItem.getDescription();
+                String formattedItemPrice = String.format("%.1f Cr", currentItem.getPrice());
+
+                addLine(strBuilder, TextFormatter.formatCenteredSplitRow(itemNumberedDescription, formattedItemPrice));
+
+                if (itemIndex < items.size() - 1) {
+                    addLine(strBuilder, "");
+                }
+            }
+        }
+
+        addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
+        addLine(strBuilder, TextFormatter.formatCenteredSplitRow("Order Total", String.format("%.1f Cr", order.getTotal())));
+        addLine(strBuilder, MEDIUM_BLOCK_CENTERED_DIVIDER);
+
+        System.out.println(strBuilder);
+    }
+
     public static void newOrderMenu() {
-        System.out.println("WIP");
+        StringBuilder strBuilder = new StringBuilder();
+
+        // Compact interactive menu (45 chars wide)
+        addLine(strBuilder, formatCenteredUserMenuBanner("NEW ORDER MENU"));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph("1) Build Custom Entrée", USER_MENU_INDENT_COUNT));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph("2) Add Cantina Pour (Drink)", USER_MENU_INDENT_COUNT));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph("3) Add Street Snack (Main Side)", USER_MENU_INDENT_COUNT));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph("4) Checkout", USER_MENU_INDENT_COUNT));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph("0) Cancel Order", USER_MENU_INDENT_COUNT));
+        addLine(strBuilder, COMPACT_BLOCK_CENTERED_DIVIDER);
+
+        System.out.println(strBuilder);
     }
 
     public static void howToOrderDisplay() {
@@ -59,6 +106,44 @@ public class Screen {
 
         System.out.println(strBuilder);
     }
+
+    // =========================================================================
+    // User Messages & Alerts
+    // =========================================================================
+    public static void displayError(String errorMessage) {
+        displayLabeledMessage("Error", errorMessage);
+    }
+
+    public static void displayError(Exception exception) {
+        if (exception == null) {
+            displayError("An unexpected error occurred.");
+            return;
+        }
+
+        String exceptionMessage = exception.getMessage();
+
+        if (exceptionMessage == null || exceptionMessage.isBlank()) {
+            displayError("An unexpected error occurred.");
+        } else {
+            displayError(exceptionMessage);
+        }
+    }
+
+    public static void displayLabeledMessage(String label, String message) {
+        String formattedLabelMessage = TextFormatter.formatCompactLabeledBlock(label, message);
+        printCompactDividerBlock(formattedLabelMessage);
+    }
+
+    public static void displayMessage(String message) {
+        String formattedMessage = TextFormatter.formatCompactBlock(message);
+        printCompactDividerBlock(formattedMessage);
+    }
+
+    public static void displayCenteredMessage(String message) {
+        String formattedMessage = TextFormatter.formatCompactCenteredBlock(message);
+        printCompactDividerBlock(formattedMessage);
+    }
+
 
     // =========================================================================
     // Menu Board Sections
@@ -237,8 +322,22 @@ public class Screen {
     // =========================================================================
     // Internal Helpers
     // =========================================================================
-    private static String formatCenterUserMenuBanner(String userMenuTitle) {
+    private static String formatCenteredUserMenuBanner(String userMenuTitle) {
         return TextFormatter.formatCenteredLine(TextFormatter.formatBannerHeader(userMenuTitle, '-', TextFormatter.COMPACT_MENU_WIDTH));
+    }
+
+    private static String formatCenteredMediumBanner(String bannerTitle) {
+        return TextFormatter.formatCenteredLine(TextFormatter.formatBannerHeader(bannerTitle, '-', TextFormatter.MEDIUM_BLOCK_WIDTH));
+    }
+
+    private static void printCompactDividerBlock(String formattedBody) {
+        StringBuilder stringBuilder = new StringBuilder();
+
+        addLine(stringBuilder, COMPACT_BLOCK_CENTERED_DIVIDER);
+        addLine(stringBuilder, formattedBody);
+        addLine(stringBuilder, COMPACT_BLOCK_CENTERED_DIVIDER);
+
+        System.out.println(stringBuilder);
     }
 
     private static void addLine(StringBuilder strBuilder, String line) {
