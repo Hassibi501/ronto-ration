@@ -4,18 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class TextFormatter {
-    /*
-        4-Column Price Table (85 chars total):
-        | <label: 49> | <small: 7> | <medium: 9> | <large: 7> |
-        5 pipes + 8 side-padding spaces + 23 price chars + 49 label chars = 85
-
-        2-Column Table (85 chars total):
-        | <left cell: 39> | <right cell: 39> |
-        3 pipes + 4 side-padding spaces + 39 + 39 = 85
-     */
-
     // Shared Layout Rules
     public static final int MAX_LINE_WIDTH = 85;
+    public static final int COMPACT_MENU_WIDTH = 45;
+    public static final int COMPACT_MENU_LEFT_MARGIN = (MAX_LINE_WIDTH - COMPACT_MENU_WIDTH) / 2;
     private static final int CELL_SIDE_PADDING = 1;
     private static final String CELL_PADDING_SPACE = " ".repeat(CELL_SIDE_PADDING);
     private static final String TABLE_COLUMN_SEPARATOR = CELL_PADDING_SPACE + "|" + CELL_PADDING_SPACE;
@@ -62,7 +54,11 @@ public class TextFormatter {
     }
 
     public static String formatHorizontalDivider(char symbol) {
-        return String.valueOf(symbol).repeat(MAX_LINE_WIDTH);
+        return formatHorizontalDivider(symbol, MAX_LINE_WIDTH);
+    }
+
+    public static String formatHorizontalDivider(char symbol, int targetWidth) {
+        return String.valueOf(symbol).repeat(targetWidth);
     }
 
     public static String formatBannerHeader(String title) {
@@ -70,13 +66,17 @@ public class TextFormatter {
     }
 
     public static String formatBannerHeader(String title, char symbol) {
+        return formatBannerHeader(title, symbol, MAX_LINE_WIDTH);
+    }
+
+    public static String formatBannerHeader(String title, char symbol, int targetWidth) {
         // + 4 is to include space for "= " and " ="
-        if (title.length() + 4 > MAX_LINE_WIDTH) {
-            return formatIndentedParagraph(title, 0);
+        if (title.length() + 4 > targetWidth) {
+            return String.join("\n", splitIntoWrappedLines(title, targetWidth));
         }
 
         // + 2 is for reserving an empty space before and after the title
-        int totalPadding = MAX_LINE_WIDTH - (title.length() + 2);
+        int totalPadding = targetWidth - (title.length() + 2);
         int leftPadding = totalPadding / 2;
         int rightPadding = totalPadding - leftPadding;
 
@@ -106,6 +106,7 @@ public class TextFormatter {
                 paragraphBuilder.append("\n");
             }
         }
+
         return paragraphBuilder.toString();
     }
 
@@ -113,21 +114,48 @@ public class TextFormatter {
         List<String> wrappedLines = new ArrayList<>();
         String reducedRemainingTextToWrap = text.trim();
 
-        while (reducedRemainingTextToWrap.length() > maxCharsPerLine) {
+        int hangingIndentWidth = findHangingIndentWidth(reducedRemainingTextToWrap);
 
-            int cutIndex = reducedRemainingTextToWrap.lastIndexOf(" ", maxCharsPerLine);
+        if (hangingIndentWidth >= maxCharsPerLine) {
+            hangingIndentWidth = 0;
+        }
+
+        String hangingIndent = " ".repeat(hangingIndentWidth);
+
+        while (!reducedRemainingTextToWrap.isEmpty()) {
+            boolean isContinuationLine = !wrappedLines.isEmpty();
+
+            String linePrefix;
+            if (isContinuationLine) {
+                linePrefix = hangingIndent;
+            } else {
+                linePrefix = "";
+            }
+
+            int availableWidth;
+            if (isContinuationLine) {
+                availableWidth = maxCharsPerLine - hangingIndentWidth;
+            } else {
+                availableWidth = maxCharsPerLine;
+            }
+
+            if (reducedRemainingTextToWrap.length() <= availableWidth) {
+                wrappedLines.add(linePrefix + reducedRemainingTextToWrap);
+                break;
+            }
+
+            int cutIndex = reducedRemainingTextToWrap.lastIndexOf(" ", availableWidth);
+
 
             if (cutIndex <= 0) {
-                cutIndex = maxCharsPerLine;
+                cutIndex = availableWidth;
             }
 
             String currentLine = reducedRemainingTextToWrap.substring(0, cutIndex).trim();
-            wrappedLines.add(currentLine);
-            reducedRemainingTextToWrap = reducedRemainingTextToWrap.substring(cutIndex).trim();
-        }
 
-        if (!reducedRemainingTextToWrap.isEmpty()) {
-            wrappedLines.add(reducedRemainingTextToWrap);
+            wrappedLines.add(linePrefix + currentLine);
+
+            reducedRemainingTextToWrap = reducedRemainingTextToWrap.substring(cutIndex).trim();
         }
 
         return wrappedLines;
@@ -276,7 +304,7 @@ public class TextFormatter {
         return " ".repeat(leftSpaces) + text + " ".repeat(rightSpaces);
     }
 
-    public static int findHangingIndentWidth(String trimmedText) {
+    private static int findHangingIndentWidth(String trimmedText) {
         // Bullet prefix ("- ") is always 2 characters
         if (trimmedText.startsWith("- ")) {
             return 2;

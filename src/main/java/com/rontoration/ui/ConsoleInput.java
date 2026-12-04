@@ -7,7 +7,7 @@ public class ConsoleInput {
 
     public static String getValidUserInput(String promptMessage, String regex, String errorMessage) {
         while (true) {
-            System.out.println(promptMessage);
+            System.out.print(TextFormatter.formatCenteredLine(promptMessage).stripTrailing() + " ");
 
             String userInput = scanner.nextLine().trim();
 
