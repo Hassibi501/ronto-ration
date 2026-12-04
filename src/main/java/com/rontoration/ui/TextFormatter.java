@@ -276,6 +276,22 @@ public class TextFormatter {
         return " ".repeat(leftSpaces) + text + " ".repeat(rightSpaces);
     }
 
+    public static int findHangingIndentWidth(String trimmedText) {
+        // Bullet prefix ("- ") is always 2 characters
+        if (trimmedText.startsWith("- ")) {
+            return 2;
+        }
+
+        // Numbered prefix (e.g., "1. ", "12. "): require at least one digit before ". "
+        int dotSpaceIndex = trimmedText.indexOf(". ");
+        if (dotSpaceIndex > 0 && trimmedText.substring(0, dotSpaceIndex).matches("\\d+")) {
+            return dotSpaceIndex + 2; // digits before dot + 2 chars for ". "
+        }
+
+        // Plain text or non-list input needs no hanging indent
+        return 0;
+    }
+
     private static String getLineAtIndexOrEmpty(List<String> lines, int lineIndex) {
         if (lineIndex < lines.size()) {
             return lines.get(lineIndex);
