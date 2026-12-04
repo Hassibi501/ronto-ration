@@ -45,7 +45,6 @@ public class Screen {
         addLine(strBuilder, formatCenteredUserMenuBanner("HOME MENU"));
         addLine(strBuilder, TextFormatter.formatIndentedParagraph("1) View Full Menu", USER_MENU_INDENT_COUNT));
         addLine(strBuilder, TextFormatter.formatIndentedParagraph("2) New Order Screen", USER_MENU_INDENT_COUNT));
-        addLine(strBuilder, TextFormatter.formatIndentedParagraph("3) How To Order Guide", USER_MENU_INDENT_COUNT));
         addLine(strBuilder, TextFormatter.formatIndentedParagraph("0) Exit Terminal", USER_MENU_INDENT_COUNT));
         addLine(strBuilder, COMPACT_BLOCK_CENTERED_DIVIDER);
 
@@ -107,20 +106,6 @@ public class Screen {
         System.out.println(strBuilder);
     }
 
-    public static void howToOrderDisplay() {
-        StringBuilder strBuilder = new StringBuilder();
-
-        // Hanging indents apply automatically to "1. ", "2. ", "3. " via splitIntoWrappedLines
-        addLine(strBuilder, TextFormatter.formatBannerHeader("HOW TO ORDER"));
-        addLine(strBuilder, TextFormatter.formatBoxedWrappedText("1. Entree Categories: Choose from 1) Street Wraps & Handhelds, 2) Roaster Platters & Grills, or 3) Galactic Bowls & Hearth Stews, pick 1 of 4 base styles, and customize with proteins, rare imports/cheeses, fixings, sauces, and accompaniments."));
-        addLine(strBuilder, TextFormatter.formatBoxedDivider());
-        addLine(strBuilder, TextFormatter.formatBoxedWrappedText("2. Size Slang: Jawa = Small (S), Smuggler or \"Smug\" = Medium (M), and Hutt = Large (L)."));
-        addLine(strBuilder, TextFormatter.formatBoxedDivider());
-        addLine(strBuilder, TextFormatter.formatBoxedWrappedText("3. Menu Navigation: From the Home Screen, select 1) View Full Menu anytime to view the menu board again, 2) New Order Screen to start an order, or 0) Exit Terminal to quit."));
-        addLine(strBuilder, TextFormatter.formatHorizontalDivider('='));
-
-        System.out.println(strBuilder);
-    }
 
     // =========================================================================
     // Custom Entree Builder Screens

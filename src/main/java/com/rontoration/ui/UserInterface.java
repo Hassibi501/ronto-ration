@@ -27,15 +27,14 @@ public class UserInterface {
 
             int menuOption = ConsoleInput.getMenuInput(
                     "Please enter menu option: ",
-                    "^[1230]$",
-                    "Please enter valid menu option 1, 2, 3 or 0 to exit program."
+                    "^[120]$",
+                    "Please enter valid menu option 1, 2, or 0 to exit program."
             );
 
             System.out.println();
             switch (menuOption) {
                 case 1 -> Screen.fullMenu();
                 case 2 -> newOrderScreen();
-                case 3 -> Screen.howToOrderDisplay();
                 case 0 -> {
                     Screen.displayCenteredMessage("Thank you for visiting our restaurant!");
                     return;
