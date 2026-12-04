@@ -21,7 +21,7 @@ public class Screen {
         StringBuilder strBuilder = new StringBuilder();
 
         // Compact interactive menu (45 chars wide)
-        addLine(strBuilder, formatCenterUserMenuBanner("HOME SCREEN"));
+        addLine(strBuilder, formatCenterUserMenuBanner("HOME MENU"));
         addLine(strBuilder, TextFormatter.formatIndentedParagraph("1) View Full Menu", USER_MENU_INDENT_COUNT));
         addLine(strBuilder, TextFormatter.formatIndentedParagraph("2) New Order Screen", USER_MENU_INDENT_COUNT));
         addLine(strBuilder, TextFormatter.formatIndentedParagraph("3) How To Order Guide", USER_MENU_INDENT_COUNT));
@@ -42,7 +42,18 @@ public class Screen {
     }
 
     public static void newOrderMenu() {
-        System.out.println("WIP");
+        StringBuilder strBuilder = new StringBuilder();
+
+        // Compact interactive menu (45 chars wide)
+        addLine(strBuilder, formatCenterUserMenuBanner("NEW ORDER MENU"));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph("1) Build Custom Entrée", USER_MENU_INDENT_COUNT));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph("2) Add Cantina Pour (Drink)", USER_MENU_INDENT_COUNT));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph("3) Add Street Snack (Main Side)", USER_MENU_INDENT_COUNT));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph("4) Checkout", USER_MENU_INDENT_COUNT));
+        addLine(strBuilder, TextFormatter.formatIndentedParagraph("0) Cancel Order", USER_MENU_INDENT_COUNT));
+        addLine(strBuilder, USER_MENU_CENTERED_HORIZONTAL_DIVIDER);
+
+        System.out.println(strBuilder);
     }
 
     public static void howToOrderDisplay() {
