@@ -1,5 +1,6 @@
 package com.rontoration.models;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -24,9 +25,13 @@ public class Order {
     }
 
     public double getTotal() {
-        return items.stream()
-                .mapToDouble(OrderItem::getPrice)
-                .sum();
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (OrderItem item : items) {
+            total = total.add(BigDecimal.valueOf(item.getPrice()));
+        }
+
+        return total.doubleValue();
     }
 
     public boolean canCheckOut() {
