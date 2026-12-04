@@ -374,14 +374,14 @@ public class TextFormatter {
             return String.format(splitRowFormat, "", rightText).stripTrailing();
         }
 
-        StringBuilder rowBuilder = createFormatCenteredSplitRowBuilder(rightText, wrappedLeftLines, splitRowFormat);
+        String rowBuilder = buildCenteredSplitRowLines(rightText, wrappedLeftLines, splitRowFormat);
 
         return rowBuilder.toString();
     }
 
 
     // Internal Helpers
-    private static StringBuilder createFormatCenteredSplitRowBuilder(String rightText, List<String> wrappedLeftLines, String splitRowFormat) {
+    private static String buildCenteredSplitRowLines(String rightText, List<String> wrappedLeftLines, String splitRowFormat) {
         StringBuilder rowBuilder = new StringBuilder();
         for (int lineIndex = 0; lineIndex < wrappedLeftLines.size(); lineIndex++) {
             String currentLeftLine = wrappedLeftLines.get(lineIndex);
@@ -395,7 +395,7 @@ public class TextFormatter {
             }
         }
 
-        return rowBuilder;
+        return rowBuilder.toString();
     }
 
     private static String centerTextWithinWidth(String text, int targetWidth) {

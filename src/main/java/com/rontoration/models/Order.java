@@ -9,7 +9,7 @@ public class Order {
 
     public void addItem(OrderItem item) {
         if (item == null) {
-            throw new IllegalArgumentException("Error: Order item cannot be null.");
+            throw new IllegalArgumentException("Order item cannot be null.");
         }
 
         items.add(item);
